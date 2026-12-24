@@ -1,0 +1,74 @@
+.route-skeleton {
+  min-height: 100vh;
+  background: var(--bg-deep);
+  padding-top: 24px;
+}
+
+.route-skeleton__nav {
+  width: min(880px, 92vw);
+  height: 56px;
+  margin: 0 auto 56px;
+  border-radius: 999px;
+  background: rgba(20, 42, 68, 0.55);
+  animation: skPulse 1.4s ease-in-out infinite;
+}
+
+.route-skeleton__hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  align-items: center;
+}
+
+.route-skeleton__pill,
+.route-skeleton__line,
+.route-skeleton__btns,
+.route-skeleton__phones {
+  background: rgba(20, 42, 68, 0.55);
+  border-radius: 18px;
+  animation: skPulse 1.4s ease-in-out infinite;
+}
+
+.route-skeleton__pill {
+  width: 200px;
+  height: 36px;
+  border-radius: 999px;
+  margin-bottom: 24px;
+}
+
+.route-skeleton__line--lg {
+  height: 140px;
+  margin-bottom: 18px;
+}
+
+.route-skeleton__line--md {
+  height: 64px;
+  margin-bottom: 24px;
+}
+
+.route-skeleton__btns {
+  width: 320px;
+  height: 48px;
+  border-radius: 999px;
+}
+
+.route-skeleton__phones {
+  height: 460px;
+  border-radius: 32px;
+}
+
+@keyframes skPulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+@media (max-width: 767px) {
+  .route-skeleton__hero {
+    grid-template-columns: 1fr;
+  }
+}

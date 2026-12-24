@@ -1,0 +1,389 @@
+.rehman-process {
+  padding: 52px 0;
+}
+
+.rehman-process__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.rehman-process__sub {
+  max-width: 390px;
+  font-size: 14.5px;
+  color: var(--text-soft);
+  line-height: 1.52;
+}
+
+.rehman-process__grid {
+  display: grid;
+  grid-template-columns: 290px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.rehman-process__tabs-shell {
+  min-width: 0;
+}
+
+.rehman-process__mobile-bar {
+  display: none;
+}
+
+.rehman-process__tabs-wrap {
+  position: relative;
+}
+
+.rehman-process__tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rehman-step-tab {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 15px;
+  border-radius: 14px;
+  background: #0d1e36;
+  border: 1px solid var(--line-subtle);
+  text-align: left;
+  transition: background 200ms ease, border-color 200ms ease, transform 200ms var(--ease-smooth), box-shadow 200ms ease;
+}
+
+.rehman-step-tab:hover {
+  border-color: var(--brand-red-border);
+  transform: translateX(4px);
+}
+
+.rehman-step-tab__num {
+  font-family: ui-monospace, 'Cascadia Mono', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.rehman-step-tab__title {
+  font-family: var(--font-body);
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--text-soft);
+  white-space: nowrap;
+}
+
+.rehman-step-tab--active {
+  background: linear-gradient(135deg, var(--brand-red-bright) 0%, var(--brand-red-deep) 100%);
+  border-color: transparent;
+  box-shadow: 0 10px 24px rgba(255, 36, 56, 0.3);
+}
+
+.rehman-step-tab--active .rehman-step-tab__num {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.rehman-step-tab--active .rehman-step-tab__title {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+/* Right Detail Card — Compact & Crisp */
+.rehman-step-card {
+  border-radius: 24px;
+  padding: 24px 26px;
+  background: #0d1e36;
+  border: 1px solid rgba(189, 208, 240, 0.16);
+  box-shadow: 0 22px 48px rgba(3, 8, 18, 0.54);
+  animation: stepCardFade 240ms var(--ease-smooth);
+}
+
+@keyframes stepCardFade {
+  from {
+    opacity: 0.45;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rehman-step-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.rehman-step-card__meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.rehman-step-card__badge {
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--brand-red-soft);
+  border: 1px solid var(--brand-red-border);
+  color: var(--brand-red-bright);
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.rehman-step-card__big-num {
+  font-family: var(--font-display);
+  font-size: 34px;
+  color: rgba(255, 36, 56, 0.28);
+  line-height: 0.95;
+}
+
+.rehman-step-card__title {
+  font-family: var(--font-display);
+  font-size: clamp(23px, 2.6vw, 31px);
+  line-height: 1.08;
+  color: #ffffff;
+}
+
+.rehman-step-card__desc {
+  font-size: 14.5px;
+  line-height: 1.56;
+  color: var(--text-soft);
+  margin-bottom: 16px;
+  max-width: 620px;
+}
+
+.rehman-step-card__deliverables {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin-bottom: 18px;
+}
+
+.rehman-deliverable {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(8, 20, 38, 0.72);
+  border: 1px solid var(--line-subtle);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: #ffffff;
+}
+
+.rehman-deliverable__icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--brand-red);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.rehman-step-card__progress-track {
+  width: 100%;
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(189, 208, 240, 0.12);
+  overflow: hidden;
+}
+
+.rehman-step-card__progress-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--brand-red-deep), var(--brand-red-bright));
+  box-shadow: 0 0 10px rgba(255, 36, 56, 0.5);
+  transition: width 280ms var(--ease-smooth);
+}
+
+@media (max-width: 900px) {
+  .rehman-process {
+    padding: 38px 0;
+  }
+
+  .rehman-process__head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .rehman-process__grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  /* Clear Mobile Scroll Header with Prev/Next Arrows */
+  .rehman-process__mobile-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .rehman-process__swipe-hint {
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  .rehman-process__step-arrows {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .rehman-process__arrow {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #0d1e36;
+    border: 1px solid var(--line-strong);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 180ms ease, border-color 180ms ease, opacity 180ms ease;
+  }
+
+  .rehman-process__arrow:hover:not(:disabled),
+  .rehman-process__arrow:active:not(:disabled) {
+    background: var(--brand-red);
+    border-color: var(--brand-red);
+  }
+
+  .rehman-process__arrow:disabled {
+    opacity: 0.34;
+    cursor: not-allowed;
+  }
+
+  /* Subtle Edge Fades Showing More Steps Horizontally */
+  .rehman-process__tabs-wrap::before,
+  .rehman-process__tabs-wrap::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 10px;
+    width: 26px;
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0;
+    transition: opacity 180ms ease;
+  }
+
+  .rehman-process__tabs-wrap::before {
+    left: 0;
+    background: linear-gradient(90deg, var(--bg-deep), transparent);
+  }
+
+  .rehman-process__tabs-wrap::after {
+    right: 0;
+    background: linear-gradient(270deg, var(--bg-deep), transparent);
+  }
+
+  .rehman-process__tabs-wrap.has-left::before,
+  .rehman-process__tabs-wrap.has-right::after {
+    opacity: 1;
+  }
+
+  /* Visible Slim Scrollbar + Smooth Touch Scroll */
+  .rehman-process__tabs {
+    flex-direction: row;
+    gap: 8px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+    padding: 2px 2px 10px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 36, 56, 0.55) rgba(189, 208, 240, 0.1);
+  }
+
+  .rehman-process__tabs::-webkit-scrollbar {
+    height: 4px;
+  }
+
+  .rehman-process__tabs::-webkit-scrollbar-track {
+    background: rgba(189, 208, 240, 0.1);
+    border-radius: 99px;
+  }
+
+  .rehman-process__tabs::-webkit-scrollbar-thumb {
+    background: rgba(255, 36, 56, 0.65);
+    border-radius: 99px;
+  }
+
+  .rehman-step-tab {
+    flex-shrink: 0;
+    scroll-snap-align: center;
+    padding: 9px 13px;
+    gap: 8px;
+    border-radius: 12px;
+  }
+
+  .rehman-step-tab__num {
+    font-size: 12px;
+  }
+
+  .rehman-step-tab__title {
+    font-size: 13.5px;
+  }
+
+  .rehman-step-tab:hover {
+    transform: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .rehman-step-card {
+    padding: 18px 16px;
+    border-radius: 20px;
+  }
+
+  .rehman-step-card__big-num {
+    font-size: 28px;
+  }
+
+  .rehman-step-card__desc {
+    font-size: 13.5px;
+    line-height: 1.5;
+    margin-bottom: 14px;
+  }
+
+  .rehman-step-card__deliverables {
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .rehman-deliverable {
+    padding: 9px 10px;
+    gap: 7px;
+    font-size: 12px;
+    border-radius: 11px;
+  }
+
+  .rehman-deliverable__icon {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+@media (max-width: 340px) {
+  .rehman-step-card__deliverables {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,124 @@
+.adm-tabs {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.adm-tabs__viewport {
+  --left-edge: black;
+  --right-edge: black;
+  mask-image: linear-gradient(to right, var(--left-edge), black 16px, black calc(100% - 16px), var(--right-edge));
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.adm-tabs__viewport[data-left="true"] {
+  --left-edge: transparent;
+}
+
+.adm-tabs__viewport[data-right="true"] {
+  --right-edge: transparent;
+}
+
+.adm-tabs__viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.adm-tabs__row {
+  position: relative;
+  display: flex;
+  width: max-content;
+  gap: 8px;
+}
+
+.adm-tab {
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: white;
+  border: 1px solid var(--adm-border-strong);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--adm-navy);
+  white-space: nowrap;
+  transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.adm-tab:hover {
+  background: var(--adm-ice);
+  border-color: var(--adm-blue);
+}
+
+.adm-tab[aria-pressed="true"] {
+  background: var(--adm-red-deep);
+  color: white;
+  border-color: var(--adm-red-deep);
+}
+
+.adm-tab:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -5px;
+}
+
+.adm-tabs__controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0 -6px;
+}
+
+.adm-tabs__controls button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--adm-border-strong);
+  background: white;
+  border-radius: 50%;
+}
+
+.adm-tabs__controls button:disabled {
+  color: var(--adm-muted);
+  opacity: 0.45;
+  cursor: default;
+}
+
+.adm-tabs__controls button:hover:enabled {
+  background: var(--adm-ice);
+}
+
+.adm-tabs__controls input {
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  min-width: 0;
+  flex: 1;
+  height: 32px;
+}
+
+.adm-tabs__controls input::-webkit-slider-runnable-track {
+  border-radius: 8px;
+  background: var(--adm-border-strong);
+  height: 6px;
+}
+
+.adm-tabs__controls input::-moz-range-track {
+  border-radius: 8px;
+  background: var(--adm-border-strong);
+  height: 6px;
+}
+
+.adm-tabs__controls input::-webkit-slider-thumb {
+  appearance: none;
+  background: var(--adm-red);
+  height: 6px;
+  width: var(--thumb-width);
+  border-radius: 8px;
+}
+
+.adm-tabs__controls input::-moz-range-thumb {
+  border: 0;
+  background: var(--adm-red);
+  height: 6px;
+  width: var(--thumb-width);
+  border-radius: 8px;
+}

@@ -1,0 +1,199 @@
+:root {
+  /* Primary Clean White Surfaces + Frontend Deep Navy Blue + Brand Red */
+  --adm-bg: #f4f7fb;
+  --adm-card: #ffffff;
+  --adm-card-hover: #f8fafd;
+  --adm-surface: #081426;
+  --adm-navy: #081426;
+  --adm-navy-soft: #11243d;
+  --adm-blue: #4a74a7;
+  --adm-blue-soft: rgba(74, 116, 167, 0.12);
+  --adm-ice: #e8eff8;
+  --adm-red: #ff2438;
+  --adm-red-deep: #d41124;
+  --adm-red-soft: rgba(255, 36, 56, 0.09);
+  --adm-red-border: rgba(255, 36, 56, 0.32);
+
+  --adm-text: #081426;
+  --adm-soft: #334155;
+  --adm-muted: #64748b;
+  --adm-border: #e2e8f0;
+  --adm-border-strong: #cbd5e1;
+
+  --font-heading: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  background: var(--adm-bg);
+  color: var(--adm-text);
+  font-family: var(--font-body);
+  font-size: 14.5px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+  min-height: 100vh;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.adm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 13.5px;
+  transition: transform 160ms var(--ease), background 160ms ease, opacity 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+
+.adm-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.adm-btn--primary {
+  background: linear-gradient(135deg, #ff2438 0%, #d41124 100%);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 8px 20px rgba(255, 36, 56, 0.24);
+}
+
+.adm-btn--primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(255, 36, 56, 0.36);
+}
+
+.adm-btn--navy {
+  background: #081426;
+  color: #ffffff;
+  border: 1px solid #081426;
+}
+
+.adm-btn--navy:hover:not(:disabled) {
+  background: #11243d;
+  transform: translateY(-1px);
+}
+
+.adm-btn--ghost {
+  background: #ffffff;
+  border: 1px solid var(--adm-border-strong);
+  color: var(--adm-navy);
+}
+
+.adm-btn--ghost:hover:not(:disabled) {
+  background: var(--adm-ice);
+  border-color: var(--adm-blue);
+}
+
+.adm-btn--danger {
+  background: var(--adm-red-soft);
+  border: 1px solid var(--adm-red-border);
+  color: var(--adm-red-deep);
+}
+
+.adm-btn--danger:hover:not(:disabled) {
+  background: var(--adm-red);
+  color: #ffffff;
+}
+
+.adm-card {
+  background: var(--adm-card);
+  border: 1px solid var(--adm-border);
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow: 0 6px 20px rgba(8, 20, 38, 0.04);
+}
+
+.adm-field {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.adm-field label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--adm-navy);
+}
+
+.adm-field input,
+.adm-field select,
+.adm-field textarea {
+  min-width: 0;
+  width: 100%;
+  padding: 10px 13px;
+  border-radius: 11px;
+  background: #f8fafc;
+  border: 1px solid var(--adm-border-strong);
+  color: var(--adm-navy);
+  font-size: 13.5px;
+  outline: none;
+  transition: border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;
+}
+
+.adm-field input:focus,
+.adm-field select:focus,
+.adm-field textarea:focus {
+  background: #ffffff;
+  border-color: var(--adm-red);
+  box-shadow: 0 0 0 3px rgba(255, 36, 56, 0.1);
+}
+
+.adm-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.adm-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 767px) {
+  .adm-content :is(input, select, textarea, button) {
+    scroll-margin-block: 68px 90px;
+  }
+
+  .adm-grid-2,
+  .adm-grid-3 {
+    grid-template-columns: 1fr;
+  }
+
+  .adm-card {
+    padding: 15px;
+    border-radius: 15px;
+  }
+}

@@ -1,0 +1,254 @@
+.rehman-float-wrap {
+  position: fixed;
+  right: 18px;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  z-index: 1100;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.rehman-float-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Circular Green WhatsApp Button */
+.rehman-float-wa {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #25d366;
+  box-shadow: 0 8px 24px rgba(37, 211, 102, 0.45);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 180ms var(--ease-smooth), box-shadow 180ms ease;
+}
+
+.rehman-float-wa::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid rgba(37, 211, 102, 0.45);
+  animation: waPulseRing 2.2s ease-out infinite;
+}
+
+@keyframes waPulseRing {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.26);
+    opacity: 0;
+  }
+}
+
+.rehman-float-wa:hover {
+  transform: scale(1.07);
+  box-shadow: 0 12px 30px rgba(37, 211, 102, 0.62);
+}
+
+/* Circular Dark Scroll-To-Top Button Below WhatsApp */
+.rehman-float-top {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #081426;
+  border: 2px solid var(--brand-red);
+  color: #ffffff;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(10px) scale(0.9);
+  transition: opacity 220ms ease, transform 220ms var(--ease-smooth), background 180ms ease;
+}
+
+.rehman-float-top.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+.rehman-float-top:hover {
+  background: var(--brand-red);
+  transform: translateY(-2px);
+}
+
+/* Rehman Chat Bot Popup */
+.rehman-bot-popup {
+  width: min(340px, calc(100vw - 32px));
+  border-radius: 22px;
+  overflow: hidden;
+  background: #0c1d35;
+  border: 1px solid rgba(189, 208, 240, 0.24);
+  box-shadow: 0 26px 65px rgba(0, 0, 0, 0.72);
+  animation: botPopIn 220ms var(--ease-smooth);
+}
+
+@keyframes botPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.rehman-bot-popup__header {
+  padding: 13px 15px;
+  background: linear-gradient(135deg, #132946, #081426);
+  border-bottom: 1px solid var(--line-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.rehman-bot-popup__person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rehman-bot-popup__avatar {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+}
+
+.rehman-bot-popup__avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid var(--brand-red);
+}
+
+.rehman-bot-popup__online {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #25d366;
+  border: 2px solid #0b1c33;
+}
+
+.rehman-bot-popup__person strong {
+  display: block;
+  font-family: var(--font-grotesk);
+  font-size: 14px;
+  color: #ffffff;
+}
+
+.rehman-bot-popup__person span {
+  font-size: 11px;
+  color: #7ee2a8;
+}
+
+.rehman-bot-popup__close {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rehman-bot-popup__close:hover {
+  background: var(--brand-red);
+  color: #ffffff;
+}
+
+.rehman-bot-popup__body {
+  padding: 16px 14px;
+  background: radial-gradient(circle at top right, rgba(255, 36, 56, 0.12), transparent 65%);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rehman-bot-popup__bubble {
+  padding: 12px 14px;
+  border-radius: 16px 16px 16px 4px;
+  background: #142a46;
+  border: 1px solid rgba(189, 208, 240, 0.18);
+  font-size: 13px;
+  line-height: 1.5;
+  color: #ffffff;
+}
+
+.rehman-bot-popup__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rehman-bot-chip {
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: rgba(8, 20, 38, 0.78);
+  border: 1px solid rgba(189, 208, 240, 0.22);
+  font-size: 11.5px;
+  color: var(--text-soft);
+  text-align: left;
+  transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.rehman-bot-chip:hover {
+  background: var(--brand-red);
+  border-color: var(--brand-red);
+  color: #ffffff;
+}
+
+.rehman-bot-popup__form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #081426;
+  border-top: 1px solid var(--line-subtle);
+}
+
+.rehman-bot-popup__form input {
+  flex: 1;
+  padding: 9px 13px;
+  border-radius: 999px;
+  background: #122640;
+  border: 1px solid rgba(189, 208, 240, 0.2);
+  color: #ffffff;
+  font-size: 13px;
+  outline: none;
+}
+
+.rehman-bot-popup__form input:focus {
+  border-color: var(--brand-red);
+}
+
+.rehman-bot-popup__form button {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #25d366;
+  color: #06210f;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}

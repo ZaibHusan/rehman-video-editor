@@ -1,0 +1,151 @@
+.rehman-testimonials {
+  padding: 72px 0;
+}
+
+.rehman-testimonials__head {
+  margin-bottom: 32px;
+}
+
+.rehman-testimonials__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+
+.rehman-tcard {
+  border-radius: 24px;
+  padding: 13px;
+  background: #0d1e36;
+  border: 1px solid rgba(189, 208, 240, 0.14);
+  cursor: pointer;
+  transition: transform 220ms var(--ease-smooth), border-color 220ms ease, box-shadow 220ms ease;
+}
+
+.rehman-tcard:hover {
+  transform: translateY(-5px);
+  border-color: var(--brand-red);
+  box-shadow: 0 22px 46px rgba(3, 8, 19, 0.65), 0 0 24px rgba(255, 36, 56, 0.18);
+}
+
+.rehman-tcard__media {
+  position: relative;
+  aspect-ratio: 9 / 13.5;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #060f1d;
+  margin-bottom: 14px;
+}
+
+.rehman-tcard__media video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 320ms var(--ease-smooth);
+}
+
+.rehman-tcard:hover .rehman-tcard__media video {
+  transform: scale(1.04);
+}
+
+.rehman-tcard__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 48%, rgba(5, 12, 24, 0.88) 100%);
+}
+
+/* Wajid-Style Highlighted On-Screen Caption Strip */
+.rehman-tcard__caption-pill {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 72px;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+}
+
+.rehman-tcard__caption-pill span {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--brand-red);
+  color: #ffffff;
+  font-family: var(--font-grotesk);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+.rehman-tcard__play {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  z-index: 2;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--brand-red);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-left: 3px;
+  box-shadow: 0 10px 26px rgba(255, 36, 56, 0.45);
+  transition: transform 200ms var(--ease-smooth);
+}
+
+.rehman-tcard:hover .rehman-tcard__play {
+  transform: scale(1.08);
+}
+
+.rehman-tcard__info {
+  padding: 2px 4px 4px;
+}
+
+.rehman-tcard__name {
+  font-family: var(--font-grotesk);
+  font-size: 17px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.rehman-tcard__role {
+  display: block;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rehman-tcard {
+    cursor: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .rehman-testimonials__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .rehman-testimonials__grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .rehman-tcard {
+    padding: 10px;
+    border-radius: 18px;
+  }
+
+  .rehman-tcard__caption-pill {
+    display: none;
+  }
+
+  .rehman-tcard__name {
+    font-size: 14.5px;
+  }
+}

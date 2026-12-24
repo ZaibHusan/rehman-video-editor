@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Selgros">
+  <defs>
+    <linearGradient id="selRed" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f20d1d"/>
+      <stop offset="100%" stop-color="#c90412"/>
+    </linearGradient>
+  </defs>
+  <rect width="240" height="240" rx="120" fill="url(#selRed)"/>
+  <g fill="#ffffff">
+    <path d="M90 78h56c7 0 12 5 10 12l-3 10H98c-7 0-12-4-12-11 0-6 2-11 4-11z"/>
+    <path d="M84 96h69c-5 15-19 25-37 25-17 0-29-9-32-25z" opacity="0.95"/>
+    <rect x="92" y="84" width="38" height="4.5" rx="2.2" fill="#d80816"/>
+    <text x="120" y="156" text-anchor="middle" font-family="'Trebuchet MS', 'Montserrat', 'Arial', sans-serif" font-weight="800" font-size="31" letter-spacing="2">SELGROS</text>
+  </g>
+</svg>

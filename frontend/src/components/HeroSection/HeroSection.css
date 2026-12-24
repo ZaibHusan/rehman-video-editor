@@ -1,0 +1,244 @@
+.rehman-hero {
+  --hero-glow-x: 42%;
+  --hero-glow-y: 38%;
+  position: relative;
+  min-height: 100vh;
+  padding: 104px 0 40px;
+  display: flex;
+  align-items: center;
+  background-color: var(--bg-deep);
+  overflow: hidden;
+}
+
+/* Smooth Cursor-Following Red Spotlight Glow (Matches Wajid Hero Hover Glow) */
+.rehman-hero__cursor-glow {
+  position: absolute;
+  left: var(--hero-glow-x);
+  top: var(--hero-glow-y);
+  width: 620px;
+  height: 620px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 36, 56, 0.28) 0%,
+    rgba(255, 36, 56, 0.12) 34%,
+    rgba(74, 116, 167, 0.08) 56%,
+    transparent 74%
+  );
+  filter: blur(26px);
+  pointer-events: none;
+  z-index: 1;
+  transition: left 300ms ease-out, top 300ms ease-out;
+}
+
+.rehman-hero__grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 32px 28px;
+  align-items: center;
+}
+
+/* Personal Editor Craft Eyebrow Pill */
+.rehman-hero__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(13, 29, 51, 0.88);
+  border: 1px solid rgba(189, 208, 240, 0.2);
+  font-family: var(--font-grotesk);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--text-soft);
+  margin-bottom: 22px;
+}
+
+.rehman-hero__eyebrow-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--brand-red);
+  box-shadow: 0 0 10px var(--brand-red);
+  flex-shrink: 0;
+}
+
+.rehman-hero__title {
+  font-family: var(--font-display);
+  font-size: clamp(32px, 4.6vw, 55px);
+  line-height: 1.12;
+  letter-spacing: 0.01em;
+  color: #ffffff;
+  margin-bottom: 22px;
+  text-wrap: balance;
+}
+
+.rehman-hero__title .rehman-hero-hl {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: 6px 0;
+  padding: 0 0.17em .08em;
+}
+
+.rehman-hero__sub {
+  font-size: clamp(15.5px, 1.3vw, 17.5px);
+  line-height: 1.64;
+  color: var(--text-soft);
+  max-width: 550px;
+  margin-bottom: 30px;
+}
+
+.rehman-hero__ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.rehman-hero__facts {
+  grid-column: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line-subtle);
+}
+
+.rehman-hero__fact {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rehman-hero__fact-val {
+  font-family: var(--font-display);
+  font-size: 24px;
+  color: #ffffff;
+  letter-spacing: 0.02em;
+}
+
+.rehman-hero__fact-lbl {
+  font-size: 12.5px;
+  line-height: 1.42;
+  color: var(--text-muted);
+}
+
+.rehman-hero__right {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (min-width: 981px) {
+  .rehman-hero__left { align-self: end; }
+  .rehman-hero__facts { align-self: start; }
+}
+
+/* Keep labels and pointing positions on one proportional stage at every width. */
+.gesture-showcase {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  width: 100%;
+  max-width: clamp(410px, 54vh, 490px);
+  margin: 0 auto;
+  aspect-ratio: 1.6;
+}
+
+.gesture-presenter {
+  position: absolute;
+  right: 0;
+  height: 100%;
+  width: auto;
+  aspect-ratio: 424 / 404;
+  mask-image: linear-gradient(black 89%, rgb(0 0 0 / 75%) 94%, transparent 100%);
+}
+
+.gesture-services {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.gesture-services li {
+  position: absolute;
+  right: 67%;
+  width: max-content;
+  max-width: 33%;
+  padding: 1.5cqw 2.6cqw;
+  color: #081426;
+  background: white;
+  border-radius: 99px;
+  text-align: center;
+  font: 700 clamp(11px, 2.8cqw, 17px)/1.15 var(--font-grotesk);
+  overflow-wrap: anywhere;
+  box-shadow: 0 5px 18px #0003;
+  opacity: 0;
+  transform: translateY(-50%) scale(.9);
+  transform-origin: right center;
+  transition: opacity 360ms ease-in-out, transform 360ms ease-in-out;
+}
+
+.gesture-services li:nth-child(2):not(.is-revealed) { transition-delay: 120ms; }
+.gesture-services li:nth-child(3):not(.is-revealed) { transition-delay: 240ms; }
+
+.gesture-services li:first-child {
+  right: 60%;
+  max-width: 40%;
+}
+
+.gesture-services .is-revealed {
+  opacity: 1;
+  transform: translateY(-50%) scale(1);
+  transition: opacity 130ms, transform 230ms cubic-bezier(.22, 1.45, .42, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gesture-services li { transition: none; }
+  .rehman-hero__cursor-glow { display: none; }
+}
+
+@media (max-width: 980px) {
+  .rehman-hero__right {
+    grid-column: 1;
+    grid-row: auto;
+    flex-direction: column-reverse;
+    gap: 24px;
+  }
+  .rehman-hero__title { font-size: clamp(30px, 8.55vw, 55px); }
+  .rehman-hero__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+}
+
+@media (max-width: 767px) {
+  .rehman-hero { padding: 98px 0 48px; }
+  .rehman-hero__title { margin-bottom: 18px; }
+  .rehman-hero__sub { margin-bottom: 24px; line-height: 1.52; }
+  .rehman-hero__eyebrow { margin-bottom: 20px; font-size: 12px; }
+  .rehman-hero__cursor-glow { width: 340px; height: 340px; }
+  .rehman-hero__facts { gap: 12px; }
+  .rehman-hero__fact-val { font-size: 20px; }
+  .rehman-hero__ctas > button { padding: 12px clamp(9px, 3.5vw, 16px); font-size: 13px; }
+}
+
+/* Leave room for the fixed contact button on compact phones. */
+@media (max-width: 540px) and (max-height: 815px) {
+  .gesture-showcase {
+    width: calc(100% - 60px);
+    margin-left: 0;
+  }
+
+  .gesture-services li {
+    padding-inline: 1.8cqw;
+    text-wrap: balance;
+  }
+}

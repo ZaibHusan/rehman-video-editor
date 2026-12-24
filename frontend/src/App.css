@@ -1,0 +1,4 @@
+/* Root App container reset — tokens live in index.css */
+#root {
+  min-height: 100vh;
+}

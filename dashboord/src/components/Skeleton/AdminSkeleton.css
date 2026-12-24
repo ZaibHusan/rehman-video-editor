@@ -1,0 +1,43 @@
+.adm-sk {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.adm-sk__kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.adm-sk__box,
+.adm-sk__panel {
+  border-radius: 18px;
+  background: #e2e8f0;
+  animation: admPulse 1.4s ease-in-out infinite;
+}
+
+.adm-sk__box {
+  height: 105px;
+}
+
+.adm-sk__panel {
+  height: 320px;
+}
+
+@keyframes admPulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+@media (max-width: 767px) {
+  .adm-sk__kpis {
+    grid-template-columns: 1fr 1fr;
+  }
+}

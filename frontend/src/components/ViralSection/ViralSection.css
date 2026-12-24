@@ -1,0 +1,399 @@
+.rehman-viral {
+  --results-gold: #ffda89;
+  padding: 54px 0 48px;
+  border-block: 1px solid rgb(255 218 137 / 13%);
+  background:
+    radial-gradient(ellipse 55% 320px at 50% 0%, rgb(255 197 88 / 9%), transparent),
+    var(--bg-darker);
+}
+
+.rehman-viral__head {
+  margin-bottom: 32px;
+  text-align: center;
+}
+
+.rehman-viral__label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  color: var(--results-gold);
+  font: 700 11.5px/1.4 var(--font-grotesk);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+
+.rehman-viral__label::before,
+.rehman-viral__label::after {
+  content: '';
+  width: clamp(32px, 10vw, 80px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, currentColor);
+  opacity: 0.55;
+}
+
+.rehman-viral__label::after {
+  transform: scaleX(-1);
+}
+
+.rehman-viral__head h2 span {
+  color: var(--results-gold);
+}
+
+.rehman-viral__pagination {
+  display: none;
+}
+
+.rehman-viral__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.rehman-viral-card {
+  border-radius: 24px;
+  background: #0d1e36;
+  border: 1px solid rgba(189, 208, 240, 0.14);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 220ms var(--ease-smooth), border-color 220ms ease, box-shadow 220ms ease;
+}
+
+.rehman-viral-card__rank {
+  position: absolute;
+  inset: auto auto 0 0;
+  padding: 6px 23px 6px 12px;
+  clip-path: polygon(0 0, calc(100% - 17px) 0, 100% 100%, 0 100%);
+  background: linear-gradient(105deg, #fff0c9, var(--results-gold));
+  color: var(--bg-darker);
+  font: 700 16px/1.1 var(--font-grotesk);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.rehman-viral-card__media {
+  position: relative;
+  aspect-ratio: 9 / 13.5;
+  background: #060f1d;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.rehman-viral-card__media video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 320ms var(--ease-smooth);
+}
+
+.rehman-viral-card__badges {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  z-index: 2;
+}
+
+.rehman-viral-card__views {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--brand-red);
+  color: #ffffff;
+  font-family: var(--font-grotesk);
+  font-size: 11.5px;
+  font-weight: 700;
+  box-shadow: 0 6px 16px rgba(255, 36, 56, 0.45);
+}
+
+.rehman-viral-card__platform {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(8, 20, 38, 0.82);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(189, 208, 240, 0.22);
+  font-size: 11px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.rehman-viral-card__play {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--brand-red);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-left: 2px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  transition: opacity 180ms ease, transform 200ms var(--ease-smooth);
+}
+
+.rehman-viral-card__body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.rehman-viral-card__client {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--brand-red-bright);
+}
+
+.rehman-viral-card__title {
+  font-family: var(--font-grotesk);
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #ffffff;
+}
+
+.rehman-viral-card__note {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  line-height: 1.45;
+  margin-bottom: 6px;
+}
+
+.rehman-viral-card__actions {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 8px;
+}
+
+.rehman-viral-card__live-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: rgba(255, 36, 56, 0.14);
+  border: 1px solid var(--brand-red-border);
+  font-family: var(--font-grotesk);
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffffff;
+  transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.rehman-viral-card__live-btn:hover {
+  background: var(--brand-red);
+  border-color: var(--brand-red);
+  box-shadow: 0 8px 20px rgba(255, 36, 56, 0.34);
+}
+
+.rehman-viral-card__share-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: rgba(17, 36, 61, 0.85);
+  border: 1px solid var(--line-subtle);
+  color: var(--text-soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.rehman-viral-card__share-btn:hover {
+  background: var(--brand-red);
+  border-color: var(--brand-red);
+  color: #ffffff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rehman-viral-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--brand-red);
+    box-shadow: 0 24px 48px rgba(3, 8, 19, 0.65), 0 0 24px rgba(255, 36, 56, 0.16);
+  }
+
+  .rehman-viral-card:hover .rehman-viral-card__media video {
+    transform: scale(1.05);
+  }
+
+  .rehman-viral-card__media {
+    cursor: none;
+  }
+
+  .rehman-viral-card__media:hover .rehman-viral-card__play {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+
+@media (max-width: 1040px) {
+  .rehman-viral__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .rehman-viral {
+    padding: 36px 0 26px;
+  }
+
+  .rehman-viral__head {
+    margin-bottom: 16px;
+  }
+
+  .rehman-viral__head h2 span {
+    display: block;
+  }
+
+  .rehman-viral__grid {
+    position: relative;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - 12px) / 2);
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding: 6px 0;
+  }
+
+  .rehman-viral__grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .rehman-viral__grid > :nth-child(odd),
+  .rehman-viral__grid > :nth-last-child(2) {
+    scroll-snap-align: start;
+  }
+
+  .rehman-viral__pagination {
+    display: grid;
+    grid-template-columns: 48px 1fr 48px;
+    align-items: stretch;
+    width: min(100%, 238px);
+    margin: 12px auto 0;
+    background: var(--bg-navy);
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+  }
+
+  .rehman-viral__step {
+    display: grid;
+    place-items: center;
+    min-height: 48px;
+    color: var(--results-gold);
+    border-radius: 50%;
+  }
+
+  .rehman-viral__step:disabled {
+    color: var(--text-muted);
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .rehman-viral__step:enabled:is(:hover, :focus-visible) {
+    background: var(--bg-surface);
+  }
+
+  .rehman-viral__position {
+    display: grid;
+    align-content: center;
+    padding-top: 7px;
+    color: var(--text-soft);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+
+  .rehman-viral__position strong {
+    color: var(--results-gold);
+  }
+
+  .rehman-viral__segments {
+    display: flex;
+  }
+
+  .rehman-viral__segments button {
+    flex: 1;
+    height: 24px;
+    padding: 0 2px 8px;
+  }
+
+  .rehman-viral__segments button::before {
+    content: '';
+    display: block;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--line-strong);
+    transform: skewX(-30deg);
+  }
+
+  .rehman-viral__segments button[aria-current]::before {
+    background: var(--results-gold);
+  }
+
+  .rehman-viral-card__body {
+    padding: 12px;
+  }
+
+  .rehman-viral-card__title {
+    font-size: 13.5px;
+  }
+
+  .rehman-viral-card__note {
+    display: none;
+  }
+
+  .rehman-viral-card__live-btn span {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 380px) {
+  .rehman-viral-card__badges {
+    inset-inline: 6px;
+    gap: 4px;
+  }
+
+  .rehman-viral-card__views,
+  .rehman-viral-card__platform {
+    padding-inline: 5px;
+    font-size: 10.5px;
+  }
+
+  .rehman-viral-card__body {
+    padding-inline: 8px;
+  }
+
+  .rehman-viral-card__actions {
+    gap: 5px;
+  }
+
+  .rehman-viral-card__live-btn {
+    gap: 3px;
+    padding-inline: 4px;
+  }
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  .rehman-viral__grid {
+    scroll-behavior: smooth;
+  }
+}

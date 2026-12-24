@@ -1,0 +1,296 @@
+.rehman-header {
+  position: fixed;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(1180px, calc(100vw - 28px));
+  z-index: 1000;
+  transition: top 260ms var(--ease-smooth);
+}
+
+.rehman-header--scrolled {
+  top: 10px;
+}
+
+.rehman-navbar-capsule {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px 8px 14px;
+  border-radius: 999px;
+  background: rgba(8, 20, 38, 0.78);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(189, 208, 240, 0.16);
+  box-shadow: 0 16px 44px rgba(3, 9, 20, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.rehman-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  text-align: left;
+}
+
+.rehman-brand__avatar-wrap {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  padding: 2px;
+}
+
+.rehman-brand__avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 9px;
+}
+
+.rehman-brand__dot {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--brand-red);
+  border: 2px solid var(--bg-deep);
+}
+
+.rehman-brand__text {
+  font-family: var(--font-display);
+  font-size: 20px;
+  letter-spacing: 0.03em;
+  color: var(--text-white);
+  display: inline-flex;
+  align-items: center;
+}
+
+.rehman-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.rehman-nav-link {
+  position: relative;
+  padding: 8px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(213, 226, 245, 0.76);
+  transition: color 180ms ease, background 180ms ease;
+  overflow: visible;
+}
+
+.rehman-nav-link:hover {
+  color: #ffffff;
+}
+
+.rehman-nav-link--active {
+  color: #ffffff;
+  font-weight: 600;
+  background: rgba(255, 36, 56, 0.14);
+}
+
+/* Creative Red Top-Light Active Beam Indicator */
+.rehman-nav-link__toplight {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%) scaleX(0);
+  width: 24px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--brand-red-bright);
+  box-shadow: 0 0 12px var(--brand-red), 0 4px 16px rgba(255, 36, 56, 0.95);
+  opacity: 0;
+  transition: transform 240ms var(--ease-smooth), opacity 240ms var(--ease-smooth);
+  pointer-events: none;
+}
+
+.rehman-nav-link__toplight::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 36px;
+  height: 18px;
+  background: radial-gradient(ellipse at top, rgba(255, 36, 56, 0.42), transparent 72%);
+}
+
+.rehman-nav-link--active .rehman-nav-link__toplight {
+  transform: translateX(-50%) scaleX(1);
+  opacity: 1;
+}
+
+.rehman-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* Bold Red Start a Project Pill (Matching Wajid's Top-Right Accent Button) */
+.rehman-nav-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  font-family: var(--font-grotesk);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--brand-red-bright) 0%, var(--brand-red-deep) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 6px 20px rgba(255, 36, 56, 0.38);
+  transition: transform 180ms var(--ease-smooth), box-shadow 180ms var(--ease-smooth), filter 180ms ease;
+}
+
+.rehman-nav-cta:hover {
+  transform: translateY(-1.5px);
+  filter: brightness(1.06);
+  box-shadow: 0 10px 26px rgba(255, 36, 56, 0.55);
+}
+
+.rehman-burger {
+  display: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(17, 36, 61, 0.8);
+  border: 1px solid var(--line-strong);
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 4.5px;
+}
+
+.rehman-burger span {
+  display: block;
+  width: 17px;
+  height: 2px;
+  border-radius: 2px;
+  background: #ffffff;
+  transition: transform 220ms var(--ease-smooth), opacity 180ms ease;
+}
+
+.rehman-burger--open span:nth-child(1) {
+  transform: translateY(6.5px) rotate(45deg);
+}
+
+.rehman-burger--open span:nth-child(2) {
+  opacity: 0;
+}
+
+.rehman-burger--open span:nth-child(3) {
+  transform: translateY(-6.5px) rotate(-45deg);
+}
+
+.rehman-mobile-nav {
+  display: none;
+}
+
+@media (max-width: 1060px) {
+  .rehman-nav-links { display: none; }
+  .rehman-burger { display: inline-flex; }
+
+  .rehman-header--open {
+    z-index: 1150;
+    border-radius: 26px;
+    background: rgb(8 20 38 / 97%);
+    backdrop-filter: blur(24px);
+    border: 1px solid var(--line-strong);
+    box-shadow: 0 18px 44px rgb(3 9 20 / 54%);
+  }
+
+  .rehman-header--open .rehman-navbar-capsule {
+    background: transparent;
+    backdrop-filter: none;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .rehman-mobile-nav:not([hidden]) {
+    display: block;
+    max-height: calc(100dvh - 96px - env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 6px 12px 14px;
+    border-top: 1px solid var(--line-subtle);
+  }
+
+  .rehman-mobile-link {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    padding: 10px 14px;
+    color: var(--text-soft);
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: 12px;
+  }
+
+  .rehman-mobile-link svg { color: var(--text-muted); }
+  .rehman-mobile-link:is(:hover, :focus-visible) { background: var(--bg-surface); }
+  .rehman-mobile-link[aria-current] {
+    background: var(--brand-red-soft);
+    color: white;
+  }
+  .rehman-mobile-link[aria-current] svg { color: var(--brand-red-bright); }
+
+  .rehman-mobile-actions {
+    padding-top: 12px;
+    margin-top: 6px;
+    border-top: 1px solid var(--line-subtle);
+  }
+
+  .rehman-mobile-actions a {
+    width: 100%;
+    min-height: 48px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    border-radius: 999px;
+    font: 600 15px var(--font-grotesk);
+    background: var(--wa-green);
+    color: var(--wa-green-dark);
+  }
+
+  .rehman-mobile-actions a:is(:hover, :focus-visible) { filter: brightness(1.15); }
+}
+
+@media (max-width: 767px) {
+  .rehman-header {
+    width: calc(100vw - 20px);
+    top: 12px;
+  }
+
+  .rehman-navbar-capsule {
+    padding: 7px 10px 7px 12px;
+  }
+
+  .rehman-brand__text {
+    font-size: 17px;
+  }
+
+  .rehman-nav-cta {
+    padding: 8px 13px;
+    font-size: 12.5px;
+  }
+}
+
+@media (max-width: 360px) {
+  .rehman-navbar-capsule { gap: 5px; padding-inline: 8px; }
+  .rehman-brand, .rehman-nav-actions { gap: 6px; }
+  .rehman-nav-cta { padding-inline: 10px; }
+  .rehman-nav-cta svg { display: none; }
+}

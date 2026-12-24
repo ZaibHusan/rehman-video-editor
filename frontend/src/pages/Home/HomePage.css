@@ -1,0 +1,5 @@
+.rehman-page {
+  min-height: 100vh;
+  background: var(--bg-deep);
+  color: var(--text-white);
+}

@@ -1,0 +1,32 @@
+.rehman-notfound {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--bg-deep);
+}
+
+.rehman-notfound__card {
+  max-width: 440px;
+  text-align: center;
+  padding: 40px 30px;
+  border-radius: 28px;
+  background: var(--bg-surface);
+  border: 1px solid var(--line-subtle);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.rehman-notfound__card h1 {
+  font-family: var(--font-display);
+  font-size: 36px;
+}
+
+.rehman-notfound__card p {
+  color: var(--text-soft);
+  font-size: 15px;
+  margin-bottom: 8px;
+}

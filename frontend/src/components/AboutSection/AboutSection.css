@@ -1,0 +1,231 @@
+.rehman-about-wrap {
+  padding: 48px 0 16px;
+}
+
+.rehman-about-card {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 34% minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 52px);
+  padding: clamp(24px, 3.4vw, 40px);
+  border: 1px solid var(--line-subtle);
+  border-radius: 30px;
+  background: var(--bg-darker);
+}
+
+.rehman-about-card__ring {
+  position: absolute;
+  top: -160px;
+  right: -120px;
+  width: 360px;
+  height: 360px;
+  border-radius: 50%;
+  border: 1px solid var(--brand-red-tint);
+  pointer-events: none;
+}
+
+.rehman-about-portrait {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 9 / 10;
+  overflow: hidden;
+  border-radius: 21px;
+  background: var(--bg-surface);
+}
+
+.rehman-about-portrait__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 22%;
+  transition: transform 360ms var(--ease-smooth);
+}
+
+.rehman-about-portrait__caption {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 60px 20px 20px;
+  background: linear-gradient(transparent, rgb(3 9 20 / 85%));
+  font: 600 15px var(--font-body);
+  text-shadow: 0 1px 5px rgb(0 0 0 / 65%);
+}
+
+.rehman-about-portrait__play {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding-left: 3px;
+  background: var(--brand-red);
+  border-radius: 50%;
+  box-shadow: 0 0 0 5px var(--brand-red-tint);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rehman-about-portrait {
+    cursor: none;
+  }
+
+  .rehman-about-portrait:hover .rehman-about-portrait__img {
+    transform: scale(1.035);
+  }
+}
+
+.rehman-about-content {
+  position: relative;
+  display: grid;
+  gap: 14px;
+}
+
+.rehman-about-content .section-eyebrow {
+  margin-bottom: 0;
+}
+
+.rehman-about-content__bio {
+  max-width: 56ch;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--text-soft);
+}
+
+.rehman-about-content__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 24px;
+  color: #ff7180;
+  font-size: 0.94em;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.rehman-about-content__toggle:hover {
+  text-decoration: underline;
+}
+
+.rehman-about-content__toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.rehman-about-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.rehman-about-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 15px clamp(10px, 1.2vw, 18px);
+  border: 1px solid var(--line-subtle);
+  border-radius: 16px;
+  background: rgb(14 32 56 / 52%);
+  overflow-wrap: anywhere;
+}
+
+.rehman-about-stat__val {
+  font-family: var(--font-display);
+  font-size: clamp(26px, 2.8vw, 34px);
+  color: var(--brand-red-bright);
+  line-height: 1;
+}
+
+.rehman-about-stat__lbl {
+  font-size: 13px;
+  color: var(--text-soft);
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+@media (max-width: 940px) {
+  .rehman-about-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 2px;
+  }
+
+  .rehman-about-stat {
+    flex-direction: row;
+    align-items: center;
+    gap: 9px;
+    padding: 12px;
+    border-radius: 12px;
+  }
+
+  .rehman-about-stat__val {
+    flex-shrink: 0;
+    font-size: 24px;
+  }
+
+  .rehman-about-stat__lbl {
+    font-size: 12px;
+    line-height: 1.25;
+  }
+}
+
+@media (max-width: 740px) {
+  .rehman-about-wrap {
+    padding: 44px 0 0;
+  }
+
+  .rehman-about-card {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 520px;
+    margin-inline: auto;
+    padding: 12px;
+    gap: 18px;
+    border-radius: 24px;
+  }
+
+  .rehman-about-card__ring {
+    display: none;
+  }
+
+  .rehman-about-portrait {
+    aspect-ratio: 5 / 4;
+    border-radius: 16px;
+  }
+
+  .rehman-about-portrait__caption {
+    font-size: 14px;
+    padding: 40px 16px 14px;
+    gap: 10px;
+  }
+
+  .rehman-about-portrait__play {
+    width: 38px;
+    height: 38px;
+  }
+
+  .rehman-about-content {
+    padding: 0 5px 5px;
+    gap: 10px;
+  }
+
+  .rehman-about-content__bio {
+    font-size: 15px;
+  }
+
+  .rehman-about-content .btn-primary {
+    margin-block: 4px;
+    padding: 10px 20px;
+  }
+}
+
+@media (max-width: 399px) {
+  .rehman-about-stat {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 10px;
+  }
+}
