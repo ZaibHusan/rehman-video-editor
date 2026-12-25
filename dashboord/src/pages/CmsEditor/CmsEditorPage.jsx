@@ -858,18 +858,20 @@ export default function CmsEditorPage() {
 
             <div className="adm-subpanel">
               <div className="adm-block-head">
-                <h3>Hero Highlight Facts</h3>
-                <button
-                  type="button"
-                  className="adm-btn adm-btn--navy"
-                  onClick={() => {
-                    const next = [...(draft.hero?.facts || []), { value: '', label: '' }];
-                    setDraft({ ...draft, hero: { ...draft.hero, facts: next } });
-                  }}
-                >
-                  <Plus size={14} />
-                  <span>Add Fact</span>
-                </button>
+                <h3>3 Hero Highlight Facts</h3>
+                {(draft.hero?.facts || []).length < 3 && (
+                  <button
+                    type="button"
+                    className="adm-btn adm-btn--navy"
+                    onClick={() => {
+                      const next = [...(draft.hero?.facts || []), { value: '', label: '' }];
+                      setDraft({ ...draft, hero: { ...draft.hero, facts: next } });
+                    }}
+                  >
+                    <Plus size={14} />
+                    <span>Add Fact</span>
+                  </button>
+                )}
               </div>
               {draft.hasPresetFact && (
                 <label className="adm-checkbox-row">

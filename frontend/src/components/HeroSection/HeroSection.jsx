@@ -32,7 +32,7 @@ export default function HeroSection({
   const subheadline = hero?.brandSubheadline;
   const secondaryCta = hasPlan && hero?.secondaryCtaBrandText;
   const primaryCtaClean = reels.length > 0 && hero?.primaryCtaText?.replace(/\s*↓\s*$/, '');
-  const facts = hero?.facts?.filter((fact) => fact.value && fact.label) ?? [];
+  const facts = (hero?.facts?.filter((fact) => fact.value && fact.label) ?? []).slice(0, 3);
 
   return (
     <section

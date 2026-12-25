@@ -60,6 +60,7 @@ const siteContentSchema = new mongoose.Schema(
         default: [
           { value: '9:16', label: 'vertical video for each platform' },
           { value: 'Review', label: 'every video checked before delivery' },
+          { value: '2+ Years', label: 'short-form editing for international clients' },
         ],
       },
     },

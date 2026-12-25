@@ -110,6 +110,7 @@
 }
 
 .rehman-hero__fact {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -118,8 +119,10 @@
 .rehman-hero__fact-val {
   font-family: var(--font-display);
   font-size: 24px;
+  line-height: 1.15;
   color: #ffffff;
   letter-spacing: 0.02em;
+  overflow-wrap: break-word;
 }
 
 .rehman-hero__fact-lbl {
@@ -226,8 +229,9 @@
   .rehman-hero__sub { margin-bottom: 24px; line-height: 1.52; }
   .rehman-hero__eyebrow { margin-bottom: 20px; font-size: 12px; }
   .rehman-hero__cursor-glow { width: 340px; height: 340px; }
-  .rehman-hero__facts { gap: 12px; }
-  .rehman-hero__fact-val { font-size: 20px; }
+  .rehman-hero__facts { gap: 14px; }
+  .rehman-hero__fact-val { font-size: 19px; }
+  .rehman-hero__fact-lbl { font-size: 12px; line-height: 1.38; }
   .rehman-hero__ctas > button { padding: 12px clamp(9px, 3.5vw, 16px); font-size: 13px; }
 }
 
