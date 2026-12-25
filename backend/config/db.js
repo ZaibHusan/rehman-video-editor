@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import mongoose from 'mongoose';
+import { hosted } from './runtime.js';
 
 let memoryServer = null;
 const SNAPSHOT_PATH = path.resolve(process.cwd(), '.local-db-snapshot.json');
@@ -8,15 +9,12 @@ const SNAPSHOT_PATH = path.resolve(process.cwd(), '.local-db-snapshot.json');
 export async function connectDB() {
   const uri = process.env.MONGO_URI;
   try {
-    await mongoose.connect(uri, { serverSelectionTimeoutMS: 3000 });
+    await mongoose.connect(uri, { serverSelectionTimeoutMS: hosted ? 8000 : 3000, maxPoolSize: 5, maxIdleTimeMS: 30000 });
     console.log('[DB] Connected to MongoDB:', mongoose.connection.host);
     return { usingMemoryFallback: false };
   } catch (err) {
     const isLocalUri = /^mongodb:\/\/(localhost|127\.0\.0\.1)(:\d+)?/i.test(uri || '');
-    if (process.env.NODE_ENV === 'production' || !isLocalUri) {
-      console.error('[DB] Fatal MongoDB connection error:', err.message);
-      process.exit(1);
-    }
+    if (hosted || !isLocalUri) throw err;
 
     console.warn('[DB] Local mongod not running on 27017 — starting embedded MongoDB instance...');
     const { MongoMemoryServer } = await import('mongodb-memory-server');

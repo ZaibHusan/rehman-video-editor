@@ -1,15 +1,29 @@
+import fs from "node:fs";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
 import transporter, { FROM_EMAIL } from "../config/mail.js";
+
+function resolveLogoAttachment() {
+  const candidates = [
+    fileURLToPath(new URL("../assets/rehman-logo.webp", import.meta.url)),
+    path.resolve(process.cwd(), "assets/rehman-logo.webp"),
+    path.resolve(process.cwd(), "backend/assets/rehman-logo.webp"),
+  ];
+  const logoPath = candidates.find((candidate) => fs.existsSync(candidate));
+  return logoPath
+    ? [{ filename: "rehman-logo.webp", path: logoPath, cid: "rehman-logo" }]
+    : [];
+}
 
 export async function sendEmail({ to, subject, text, html }) {
   if (!transporter) throw new Error("Email delivery is not configured.");
   return transporter.sendMail({
-    from: FROM_EMAIL, to, subject, text, html,
-    attachments: [{
-      filename: "rehman-logo.webp",
-      path: fileURLToPath(new URL("../assets/rehman-logo.webp", import.meta.url)),
-      cid: "rehman-logo",
-    }],
+    from: FROM_EMAIL,
+    to,
+    subject,
+    text,
+    html,
+    attachments: resolveLogoAttachment(),
   });
 }
 

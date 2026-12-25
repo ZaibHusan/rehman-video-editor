@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { hosted } from '../config/runtime.js';
 import cloudinary, { isCloudinaryConfigured } from '../config/cloudinary.js';
 
 const LOCAL_UPLOADS_DIR = path.resolve(process.cwd(), 'uploads');
@@ -345,6 +346,9 @@ export async function appendLocalUploadChunk({
   totalBytes,
   mimeType,
 }) {
+  if (hosted) {
+    throw Object.assign(new Error('Use the signed Cloudinary upload URL.'), { statusCode: 400 });
+  }
   const safeId = String(uploadId || '').replace(/[^a-zA-Z0-9_-]/g, '');
   if (!safeId || safeId.length < 8) {
     const err = new Error('Invalid upload session identifier.');
@@ -467,6 +471,7 @@ export async function uploadBufferToCloudinary(buffer, mimetype, folder = 'rehma
 export async function deleteFromCloudinary(publicId, resourceType = 'image', retryAttempt = 0) {
   if (!publicId) return;
   if (publicId.startsWith('localfile-')) {
+    if (hosted) return;
     const filename = publicId.replace(/^localfile-/, '');
     await fs.unlink(path.join(LOCAL_UPLOADS_DIR, filename)).catch(() => {});
     return;

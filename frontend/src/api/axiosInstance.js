@@ -1,7 +1,12 @@
 import axios from 'axios';
 
+function normalizeApiBase(rawUrl) {
+  const clean = String(rawUrl || 'http://localhost:9000/api').trim().replace(/\/+$/, '');
+  return clean.endsWith('/api') ? clean : `${clean}/api`;
+}
+
 function resolveBackendUrl() {
-  const envUrl = import.meta.env.VITE_BACKEND_URL || 'http://localhost:9000/api';
+  const envUrl = normalizeApiBase(import.meta.env.VITE_BACKEND_URL);
   if (typeof window !== 'undefined') {
     const host = window.location.hostname;
     if (
@@ -18,7 +23,7 @@ function resolveBackendUrl() {
 
 const api = axios.create({
   baseURL: resolveBackendUrl(),
-  withCredentials: true,
+  withCredentials: false,
   timeout: 15000,
   headers: { Accept: 'application/json' },
 });

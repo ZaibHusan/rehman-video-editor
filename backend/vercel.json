@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "express",
+  "installCommand": "npm ci --omit=dev",
+  "functions": {
+    "index.js": {
+      "includeFiles": "assets/rehman-logo.webp",
+      "maxDuration": 60
+    }
+  }
+}

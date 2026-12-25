@@ -1,7 +1,9 @@
 import dotenv from "dotenv";
 import nodemailer from "nodemailer";
 
-dotenv.config({ path: new URL("../.env", import.meta.url) });
+if (process.env.VERCEL !== "1") {
+  dotenv.config({ path: new URL("../.env", import.meta.url) });
+}
 
 const mailUser = (process.env.SMTP_USER || process.env.GMAIL_USER || "").trim();
 const mailPass = (process.env.SMTP_PASS || process.env.GMAIL_APP_PASSWORD || "").replace(/\s+/g, "");

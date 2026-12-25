@@ -1,4 +1,5 @@
 import jwt from "jsonwebtoken";
+import { hosted } from "../config/runtime.js";
 import { sendOTP, verifyOTP } from "../services/otp.service.js";
 import { isAllowedAdmin, ADMIN_COOKIE_NAME, ADMIN_ISSUER } from "../middlewares/auth.middleware.js";
 
@@ -6,7 +7,7 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function cookieOptions(req) {
   const isSecure =
-    process.env.NODE_ENV === "production" ||
+    hosted ||
     req.secure ||
     req.headers["x-forwarded-proto"] === "https";
 

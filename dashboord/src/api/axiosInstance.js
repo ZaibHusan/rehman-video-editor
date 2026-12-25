@@ -2,8 +2,15 @@ import axios from 'axios';
 import { store } from '../redux/Store.js';
 import { clearAuth } from '../redux/authSlice.js';
 
+function normalizeApiBase(rawUrl) {
+  const clean = String(rawUrl || 'http://localhost:9000/api').trim().replace(/\/+$/, '');
+  return clean.endsWith('/api') ? clean : `${clean}/api`;
+}
+
 export function resolveBackendUrl() {
-  const envUrl = import.meta.env.VITE_BACKEND_URL || 'http://localhost:9000/api';
+  // Vercel's rewrite keeps the HttpOnly cookie on the dashboard origin.
+  if (import.meta.env.PROD) return '/api';
+  const envUrl = normalizeApiBase(import.meta.env.VITE_BACKEND_URL);
   if (typeof window !== 'undefined') {
     const host = window.location.hostname;
     if (

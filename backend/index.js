@@ -1,35 +1,43 @@
-import http from 'node:http';
+import 'dotenv/config';
+import mongoose from 'mongoose';
 import path from 'node:path';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
-import dotenv from 'dotenv';
+import { hosted, missingConfiguration, parseOriginList } from './config/runtime.js';
 import express from 'express';
 import { configureCloudinary } from './config/cloudinary.js';
 import { connectDB } from './config/db.js';
-import { initSocket } from './config/socket.js';
 import analyticsRoutes from './routes/analytics.routes.js';
 import authRoutes from './routes/auth.routes.js';
 import cmsRoutes from './routes/cms.routes.js';
 import financeRoutes from './routes/finance.routes.js';
 import { seedInitialData } from './services/seed.service.js';
 
-dotenv.config();
-
-function validateRequiredEnv() {
-  const required = ['MONGO_URI', 'JWT_SECRET'];
-  const missing = required.filter((key) => !process.env[key]);
-  if (missing.length > 0) {
-    console.error(`[ENV] Missing required environment variables: ${missing.join(', ')}`);
-    process.exit(1);
+// Share one cold start across concurrent requests. Clear in-flight state
+// once settled so a dropped or failed connection can recover cleanly.
+let initializing = null;
+export function ensureDatabase() {
+  if (mongoose.connection.readyState === 1 && !initializing) {
+    return Promise.resolve();
   }
+  if (!initializing) {
+    initializing = connectDB()
+      .then(seedInitialData)
+      .finally(() => {
+        initializing = null;
+      });
+  }
+  return initializing;
 }
 
 function buildCorsOriginChecker() {
-  const rawOrigins = [process.env.FRONTEND_URL, process.env.ADMIN_URL].filter(Boolean);
+  const rawOrigins = [
+    ...parseOriginList(process.env.FRONTEND_URL),
+    ...parseOriginList(process.env.ADMIN_URL),
+  ];
   const allowedSet = new Set();
 
-  for (const origin of rawOrigins) {
-    const clean = origin.replace(/\/+$/, '');
+  for (const clean of rawOrigins) {
     allowedSet.add(clean);
     if (clean.includes('://www.')) {
       allowedSet.add(clean.replace('://www.', '://'));
@@ -42,7 +50,7 @@ function buildCorsOriginChecker() {
     if (!origin) return callback(null, true);
     if (allowedSet.has(origin)) return callback(null, true);
 
-    if (process.env.NODE_ENV !== 'production') {
+    if (!hosted) {
       const isDevLocalOrLan =
         /^https?:\/\/(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+)(:\d+)?$/i.test(
           origin
@@ -50,20 +58,20 @@ function buildCorsOriginChecker() {
       if (isDevLocalOrLan) return callback(null, true);
     }
 
-    return callback(new Error('Not allowed by CORS policy'));
+    return callback(Object.assign(new Error('Origin not allowed.'), { statusCode: 403 }));
   };
 }
 
-validateRequiredEnv();
 configureCloudinary();
 
 const app = express();
-const corsOriginChecker = buildCorsOriginChecker();
+export const corsOriginChecker = buildCorsOriginChecker();
 
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
 
 app.use((_req, res, next) => {
+  res.setHeader('Cache-Control', 'private, no-store');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
@@ -79,17 +87,35 @@ app.use(
 app.use(express.json({ limit: '5mb' }));
 app.use(express.urlencoded({ extended: true, limit: '5mb' }));
 app.use(cookieParser());
-app.use('/uploads', express.static(path.resolve(process.cwd(), 'uploads')));
+if (!hosted) app.use('/uploads', express.static(path.resolve(process.cwd(), 'uploads')));
 
-app.get('/health', (_req, res) => {
-  res.status(200).json({
-    success: true,
-    message: 'Rehman Portfolio API healthy.',
-    data: { uptime: Math.round(process.uptime()) },
-  });
+const startupMissing = missingConfiguration();
+if (startupMissing.length) {
+  console.error('[ENV] Missing or invalid settings:', startupMissing.join(', '));
+}
+
+app.use((_req, res, next) => {
+  if (missingConfiguration().length) {
+    return res.status(503).json({ success: false, message: 'Backend configuration is incomplete.' });
+  }
+  return next();
 });
 
 app.use('/api/auth', authRoutes);
+app.use(async (_req, res, next) => {
+  try {
+    await ensureDatabase();
+  } catch (error) {
+    console.error('[DB] Initialization failed:', error.name, error.code);
+    return res.status(503).json({ success: false, message: 'Database unavailable. Please try again.' });
+  }
+  return next();
+});
+
+app.get(['/', '/health', '/api/health'], (_req, res) => {
+  res.json({ success: true, message: 'Rehman Portfolio API healthy.' });
+});
+
 app.use('/api/cms', cmsRoutes);
 app.use('/api/analytics', analyticsRoutes);
 app.use('/api/finance', financeRoutes);
@@ -103,7 +129,7 @@ app.use((_req, res) => {
 
 // Global Production-Safe Error Handler
 app.use((err, _req, res, _next) => {
-  const isProd = process.env.NODE_ENV === 'production';
+  const isProd = hosted;
   const statusCode = err.statusCode || (err.name === 'MulterError' ? 400 : 500);
   if (!isProd) {
     console.error('[API Error]:', err.message);
@@ -117,20 +143,4 @@ app.use((err, _req, res, _next) => {
   });
 });
 
-async function bootstrap() {
-  await connectDB();
-  await seedInitialData();
-
-  const port = Number(process.env.PORT) || 9000;
-  const server = http.createServer(app);
-  initSocket(server, corsOriginChecker);
-
-  server.listen(port, () => {
-    console.log(`[Server] Rehman Portfolio API listening on http://localhost:${port}`);
-  });
-}
-
-bootstrap().catch((err) => {
-  console.error('[Bootstrap Error]:', err);
-  process.exit(1);
-});
+export default app;
