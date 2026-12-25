@@ -229,3 +229,7 @@
     padding: 10px;
   }
 }
+
+.rehman-about-card:not(:has(.rehman-about-portrait)) {
+  grid-template-columns: minmax(0, 1fr);
+}

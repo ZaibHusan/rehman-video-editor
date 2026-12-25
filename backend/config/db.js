@@ -29,6 +29,7 @@ export async function connectDB() {
 }
 
 export async function restoreSnapshotIfAvailable(models) {
+  if (!memoryServer) return false;
   try {
     const raw = await fs.readFile(SNAPSHOT_PATH, 'utf8');
     const parsed = JSON.parse(raw);

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowUpRight,
   Captions,
@@ -13,8 +13,7 @@ import {
   Volume2,
   Wand2,
 } from 'lucide-react';
-import { buildWhatsAppUrl } from '../../utils/whatsapp.js';
-import { DEFAULT_SERVICES_ITEMS } from './servicesData.js';
+import { greeting, buildWhatsAppUrl } from '../../utils/whatsapp.js';
 import './ServicesSection.css';
 
 const ICON_MAP = {
@@ -36,15 +35,9 @@ export default function ServicesSection({ services, brand, onTrack }) {
   const [activeIdx, setActiveIdx] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
 
-  const items = useMemo(() => {
-    if (Array.isArray(services?.items) && services.items.length > 0) {
-      return services.items.map((item, idx) => ({
-        ...DEFAULT_SERVICES_ITEMS[idx % DEFAULT_SERVICES_ITEMS.length],
-        ...item,
-      }));
-    }
-    return DEFAULT_SERVICES_ITEMS;
-  }, [services]);
+  const items = services.items.filter((item) => item.title);
+  const canChat = Boolean(buildWhatsAppUrl(brand?.whatsappNumber));
+  const Card = canChat ? 'a' : 'div';
 
   // Gently reveal cards one by one when the section enters view
   useEffect(() => {
@@ -89,17 +82,19 @@ export default function ServicesSection({ services, brand, onTrack }) {
       <div className="container">
         <div className="rehman-services__head">
           <div>
-            <span className="section-eyebrow">{services?.eyebrow || 'MY SERVICES'}</span>
+            <span className="section-eyebrow">{services?.eyebrow}</span>
             <h2 className="rehman-services__title">
-              {services?.headingBefore || 'What I '}
+              {services?.headingBefore}
               <span className="rehman-glow-word">
-                {services?.headingHighlight || 'craft for you.'}
+                {services?.headingHighlight}
               </span>
             </h2>
           </div>
-          <p className="rehman-services__hint">
-            Tap a service to chat on WhatsApp.
-          </p>
+          {canChat && (
+            <p className="rehman-services__hint">
+              Tap a service to chat on WhatsApp.
+            </p>
+          )}
         </div>
 
         <div
@@ -112,20 +107,20 @@ export default function ServicesSection({ services, brand, onTrack }) {
             const isHighlighted = !isHovered && idx === activeIdx;
             const waHref = buildWhatsAppUrl(
               brand?.whatsappNumber,
-              `Hi ${brand?.shortName || 'Rehman'}! I'm interested in your "${item.title}" service.`
+              `${greeting(brand)} I'm interested in your "${item.title}" service.`
             );
 
             return (
-              <a
+              <Card
                 key={item.id || idx}
                 href={waHref}
-                target="_blank"
+                target={canChat ? '_blank' : undefined}
                 rel="noopener noreferrer"
-                data-cursor="pointer"
+                data-cursor={canChat ? 'pointer' : undefined}
                 style={{ '--stagger': `${idx * 55}ms` }}
                 className={`rehman-svc-card ${isHighlighted ? 'is-active' : ''}`}
                 onMouseEnter={() => setActiveIdx(idx)}
-                onClick={() => onTrack?.('whatsapp_click', `Service: ${item.title}`)}
+                onClick={canChat ? () => onTrack?.('whatsapp_click', `Service: ${item.title}`) : undefined}
               >
                 <span className="rehman-svc-card__icon" aria-hidden="true">
                   <Icon size={17} />
@@ -134,10 +129,12 @@ export default function ServicesSection({ services, brand, onTrack }) {
                   <strong className="rehman-svc-card__title">{item.title}</strong>
                   <span className="rehman-svc-card__tag">
                     {item.tag}
-                    <ArrowUpRight size={12} className="rehman-svc-card__arrow" aria-hidden="true" />
+                    {canChat && (
+                      <ArrowUpRight size={12} className="rehman-svc-card__arrow" aria-hidden="true" />
+                    )}
                   </span>
                 </div>
-              </a>
+              </Card>
             );
           })}
         </div>

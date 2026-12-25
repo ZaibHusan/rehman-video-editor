@@ -1,5 +1,17 @@
 import { z } from 'zod';
 
+export const uploadSignatureSchema = z.object({
+  mimeType: z.string().trim().min(3, 'File MIME type is required.'),
+  fileSize: z.coerce.number().int().positive('Valid file size is required.'),
+  fileName: z.string().trim().optional().default('media'),
+  folder: z.string().trim().optional().default('rehman-portfolio/cms'),
+});
+
+export const uploadCleanupSchema = z.object({
+  publicId: z.string().trim().min(2, 'Asset publicId is required.'),
+  resourceType: z.enum(['video', 'image']).optional().default('video'),
+});
+
 export const siteContentUpdateSchema = z
   .object({
     brand: z.record(z.any()).optional(),
@@ -37,10 +49,12 @@ export const siteContentUpdateSchema = z
 export const reelSchemaValidator = z.object({
   title: z.string().trim().min(1, 'Reel title is required.'),
   niche: z.string().trim().min(1, 'Select an industry category.'),
-  clientHandle: z.string().trim().optional().default('@hrehman_edits'),
+  clientHandle: z.string().trim().optional().default(''),
   captionHook: z.string().trim().optional().default(''),
   videoUrl: z.string().trim().optional().default(''),
+  videoPublicId: z.string().trim().optional().default(''),
   posterUrl: z.string().trim().optional().default(''),
+  posterPublicId: z.string().trim().optional().default(''),
   featuredInHero: z.union([z.boolean(), z.string()]).optional().default(false),
   order: z.coerce.number().optional().default(0),
   isActive: z.union([z.boolean(), z.string()]).optional().default(true),
@@ -55,7 +69,9 @@ export const viralVideoSchemaValidator = z.object({
   metricNote: z.string().trim().optional().default(''),
   liveUrl: z.string().trim().min(4, 'Enter the link to the client social media post.'),
   videoUrl: z.string().trim().optional().default(''),
+  videoPublicId: z.string().trim().optional().default(''),
   posterUrl: z.string().trim().optional().default(''),
+  posterPublicId: z.string().trim().optional().default(''),
   order: z.coerce.number().optional().default(0),
   isActive: z.union([z.boolean(), z.string()]).optional().default(true),
 });
@@ -65,7 +81,9 @@ export const testimonialSchemaValidator = z.object({
   role: z.string().trim().min(1, 'Enter the client role or business.'),
   quote: z.string().trim().optional().default(''),
   videoUrl: z.string().trim().optional().default(''),
+  videoPublicId: z.string().trim().optional().default(''),
   posterUrl: z.string().trim().optional().default(''),
+  posterPublicId: z.string().trim().optional().default(''),
   order: z.coerce.number().optional().default(0),
   isActive: z.union([z.boolean(), z.string()]).optional().default(true),
 });

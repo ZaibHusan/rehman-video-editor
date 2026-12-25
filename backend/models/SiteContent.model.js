@@ -42,12 +42,14 @@ const siteContentSchema = new mongoose.Schema(
       },
       primaryCtaText: { type: String, default: 'See the work ↓' },
       secondaryCtaBrandText: { type: String, default: 'Build your monthly plan' },
-      bgVideoUrl: { type: String, default: '/media/hero-showreel.mp4' },
-      bgPosterUrl: { type: String, default: '/media/hero-poster.jpg' },
+      bgVideoUrl: { type: String, default: '' },
+      bgVideoPublicId: { type: String, default: '' },
+      bgPosterUrl: { type: String, default: '' },
       gestureServices: {
         type: [String],
         default: ['Viral Reels & Hooks', 'Motion Graphics & Captions', 'Talking-Head & Real Estate'],
       },
+      factsReviewed: { type: Boolean, default: false },
       facts: {
         type: [
           {
@@ -56,7 +58,7 @@ const siteContentSchema = new mongoose.Schema(
           },
         ],
         default: [
-          { value: '3+ Yrs', label: 'in video editing and motion graphics' },
+          { value: '', label: 'in video editing and motion graphics' },
           { value: '9:16', label: 'vertical video for each platform' },
           { value: 'Review', label: 'every video checked before delivery' },
         ],
@@ -85,18 +87,7 @@ const siteContentSchema = new mongoose.Schema(
           logoUrl: String,
         },
       ],
-      default: [
-        { name: 'Eat a Cut', initials: 'EC', niche: 'Restaurant', logoUrl: '/media/brands/eat-a-cut.svg' },
-        { name: 'Selgros', initials: 'SG', niche: 'Retail Brand', logoUrl: '/media/brands/selgros.svg' },
-        { name: 'Aurelia Estates', initials: 'AE', niche: 'Real Estate', logoUrl: '/media/brands/aurelia-estates.svg' },
-        { name: 'Aziziyah Properties', initials: 'AP', niche: 'Real Estate', logoUrl: '/media/brands/aziziyah-properties.svg' },
-        { name: 'Vaso Fuel', initials: 'VF', niche: 'DTC Brand', logoUrl: '/media/brands/vaso-fuel.svg' },
-        { name: 'Aura Aesthetics', initials: 'AA', niche: 'Clinic', logoUrl: '/media/brands/aura-aesthetics.svg' },
-        { name: 'Noosh Roastery', initials: 'NR', niche: 'Restaurant', logoUrl: '/media/brands/noosh-cafe.svg' },
-        { name: 'Apex Detailers', initials: 'AD', niche: 'Automotive', logoUrl: '/media/brands/apex-detailers.svg' },
-        { name: 'Prime Dental Care', initials: 'PD', niche: 'Dental', logoUrl: '/media/brands/prime-dental.svg' },
-        { name: 'FBA Growth Lab', initials: 'FG', niche: 'E-Commerce', logoUrl: '/media/brands/fba-growth.svg' },
-      ],
+      default: [],
     },
     about: {
       eyebrow: { type: String, default: 'ABOUT' },
@@ -107,8 +98,10 @@ const siteContentSchema = new mongoose.Schema(
           'I’m a video editor and motion graphics artist based in Pakistan. I help brands, founders and agencies worldwide turn raw footage into Reels, TikToks and YouTube Shorts. I focus on the first three seconds, add captions and graphics, and check every frame before delivery.',
       },
       ctaText: { type: String, default: 'See my work ↓' },
-      introVideoUrl: { type: String, default: '/media/intro-showreel.mp4' },
-      introPosterUrl: { type: String, default: '/media/intro-poster.jpg' },
+      introVideoUrl: { type: String, default: '' },
+      introVideoPublicId: { type: String, default: '' },
+      introPosterUrl: { type: String, default: '' },
+      statsReviewed: { type: Boolean, default: false },
       stats: {
         type: [
           {
@@ -117,10 +110,10 @@ const siteContentSchema = new mongoose.Schema(
           },
         ],
         default: [
-          { value: '3+', label: 'Years of experience' },
-          { value: '650+', label: 'Videos edited' },
-          { value: '90+', label: 'Clients served' },
-          { value: '15M+', label: 'Organic views' },
+          { value: '', label: 'Years of experience' },
+          { value: '', label: 'Videos edited' },
+          { value: '', label: 'Clients served' },
+          { value: '', label: 'Organic views' },
         ],
       },
     },

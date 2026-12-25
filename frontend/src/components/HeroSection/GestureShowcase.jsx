@@ -3,9 +3,9 @@ import { useReducedMotion } from 'motion/react';
 
 // Frame numbers in the 24 fps portrait loop. Each cue lands on the pointing pose.
 const cues = [
-  { frame: 6, top: '13%', label: 'Short-Form Editing' },
-  { frame: 52, top: '46%', label: 'Motion Graphics' },
-  { frame: 99, top: '88%', label: 'Sound Design' },
+  { frame: 6, top: '13%' },
+  { frame: 52, top: '46%' },
+  { frame: 99, top: '88%' },
 ];
 // Allow the three staggered fades to finish as the presenter resets on frame 170.
 const resetFrame = 155;
@@ -76,21 +76,21 @@ export default function GestureShowcase({ services }) {
     <div className="gesture-showcase">
       {still ? (
         <img className="gesture-presenter" src="/media/rehman-services.webp"
-          alt="Rehman pointing to his video editing services" />
+          alt="Video editing services" />
       ) : (
         <video ref={videoRef} className="gesture-presenter" muted loop playsInline
           src="/media/rehman-services.webm" poster="/media/rehman-services.webp"
-          aria-label="Rehman pointing to his video editing services"
+          aria-label="Video editing services"
           onLoadedData={(event) => {
             if (!supportsAlpha(event.currentTarget)) setFailed(true);
           }}
           onError={() => setFailed(true)} />
       )}
       <ul className="gesture-services" aria-label="Editing services">
-        {cues.map(({ frame, top, label }, index) => (
+        {cues.slice(0, labels.length).map(({ frame, top }, index) => (
           <li key={frame} style={{ top }}
             className={still || index < count ? 'is-revealed' : ''}>
-            {labels[index] || label}
+            {labels[index]}
           </li>
         ))}
       </ul>

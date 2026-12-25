@@ -1,11 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, MessageCircle, Volume2, VolumeX, X } from 'lucide-react';
-import { buildWhatsAppUrl } from '../../utils/whatsapp.js';
+import { resolveVideoSources } from '../../utils/cloudinaryMedia.js';
+import { greeting, buildWhatsAppUrl } from '../../utils/whatsapp.js';
+import AdaptiveVideoPlayer from '../VideoPlayer/AdaptiveVideoPlayer.jsx';
 import './Modals.css';
 
 export default function ReelsViewerModal({ viewerState, brand, onClose, onTrack }) {
   const feedRef = useRef(null);
-  const videoRefs = useRef([]);
+  const programmaticScrollUntilRef = useRef(0);
   const [muted, setMuted] = useState(false);
 
   const list = viewerState?.list || [];
@@ -15,6 +17,7 @@ export default function ReelsViewerModal({ viewerState, brand, onClose, onTrack 
   const jumpTo = useCallback(
     (nextIdx) => {
       const clamped = Math.min(list.length - 1, Math.max(0, nextIdx));
+      programmaticScrollUntilRef.current = Date.now() + 520;
       setActiveIndex(clamped);
       const el = feedRef.current;
       if (el && el.children[clamped]) {
@@ -24,19 +27,16 @@ export default function ReelsViewerModal({ viewerState, brand, onClose, onTrack 
     [list.length]
   );
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!viewerState) return undefined;
     document.body.style.overflow = 'hidden';
 
-    const timer = setTimeout(() => {
-      const container = feedRef.current;
-      if (container && container.children[initialIndex]) {
-        container.children[initialIndex].scrollIntoView({ behavior: 'instant' });
-      }
-    }, 20);
+    const container = feedRef.current;
+    if (container && container.children[initialIndex]) {
+      container.children[initialIndex].scrollIntoView({ behavior: 'instant' });
+    }
 
     return () => {
-      clearTimeout(timer);
       document.body.style.overflow = '';
     };
   }, [viewerState, initialIndex]);
@@ -45,33 +45,23 @@ export default function ReelsViewerModal({ viewerState, brand, onClose, onTrack 
     if (!viewerState) return undefined;
     const onKey = (e) => {
       if (e.key === 'Escape') onClose();
-      if (e.key === 'ArrowDown') jumpTo(activeIndex + 1);
-      if (e.key === 'ArrowUp') jumpTo(activeIndex - 1);
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        jumpTo(activeIndex + 1);
+      }
+      if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        jumpTo(activeIndex - 1);
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [viewerState, activeIndex, jumpTo, onClose]);
 
-  useEffect(() => {
-    videoRefs.current.forEach((vid, idx) => {
-      if (!vid) return;
-      if (idx === activeIndex) {
-        vid.muted = muted;
-        vid.play().catch(() => {
-          vid.muted = true;
-          setMuted(true);
-          vid.play().catch(() => {});
-        });
-      } else {
-        vid.pause();
-        vid.currentTime = 0;
-      }
-    });
-  }, [activeIndex, muted, list.length]);
-
   if (!viewerState || list.length === 0) return null;
 
   const handleScroll = () => {
+    if (Date.now() < programmaticScrollUntilRef.current) return;
     const el = feedRef.current;
     if (!el || el.clientHeight === 0) return;
     const idx = Math.round(el.scrollTop / el.clientHeight);
@@ -80,7 +70,7 @@ export default function ReelsViewerModal({ viewerState, brand, onClose, onTrack 
     }
   };
 
-  const logoUrl = brand?.logo?.url || '/media/rehman-logo.webp';
+  const logoUrl = brand?.logo?.url;
 
   return (
     <div className="rehman-reels-viewer" role="dialog" aria-modal="true" aria-label="Reels player">
@@ -129,50 +119,63 @@ export default function ReelsViewerModal({ viewerState, brand, onClose, onTrack 
 
       <div ref={feedRef} onScroll={handleScroll} className="rehman-reels-feed">
         {list.map((reel, idx) => {
+          const distance = Math.abs(idx - activeIndex);
+          const shouldMountPlayer = distance <= 1;
+          const isCurrent = idx === activeIndex;
+          const posterOnlyUrl = !shouldMountPlayer
+            ? resolveVideoSources(reel.video, reel.poster).posterUrl
+            : '';
+
           const waReelUrl = buildWhatsAppUrl(
             brand?.whatsappNumber,
-            `Hi Rehman! Can you edit a reel like "${reel.title}" (${reel.niche}) for me?`
+            `${greeting(brand)} Can you edit a reel like "${reel.title}" (${reel.niche}) for me?`
           );
 
           return (
             <div key={reel._id || idx} className="rehman-reels-slide">
               <div className="rehman-reels-frame">
-                <video
-                  ref={(el) => {
-                    videoRefs.current[idx] = el;
-                  }}
-                  src={reel.video?.url}
-                  poster={reel.poster?.url || '/media/hero-poster.jpg'}
-                  preload={Math.abs(idx - activeIndex) <= 1 ? 'auto' : 'metadata'}
-                  loop
-                  playsInline
-                  muted={muted}
-                  onClick={(e) => {
-                    if (e.currentTarget.paused) e.currentTarget.play().catch(() => {});
-                    else e.currentTarget.pause();
-                  }}
-                />
+                {shouldMountPlayer ? (
+                  <AdaptiveVideoPlayer
+                    video={reel.video}
+                    poster={reel.poster}
+                    variant="reel"
+                    active={isCurrent}
+                    preloadOnly={!isCurrent}
+                    muted={muted}
+                    onMutedChange={setMuted}
+                    loop
+                  />
+                ) : (
+                  <img
+                    src={posterOnlyUrl || undefined}
+                    alt=""
+                    loading="lazy"
+                    className="rehman-reels-poster-only"
+                  />
+                )}
 
                 <div className="rehman-reels-frame__top">
-                  <img src={logoUrl} alt="" width="32" height="32" />
-                  <strong>{brand?.name || 'Rehman'}</strong>
+                  {logoUrl && <img src={logoUrl} alt="" width="32" height="32" />}
+                  <strong>{brand?.name}</strong>
                 </div>
 
                 <div className="rehman-reels-frame__bottom">
                   <span className="rehman-reels-frame__niche">{reel.niche}</span>
                   <h3 className="rehman-reels-frame__title">{reel.title}</h3>
-                  <a
-                    href={waReelUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="rehman-reels-frame__wa"
-                    onClick={() =>
-                      onTrack?.('contact_whatsapp', `Reel Modal CTA: ${reel.title}`, reel.niche)
-                    }
-                  >
-                    <MessageCircle size={15} />
-                    <span>Want a reel like this?</span>
-                  </a>
+                  {waReelUrl && (
+                    <a
+                      href={waReelUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rehman-reels-frame__wa"
+                      onClick={() =>
+                        onTrack?.('contact_whatsapp', `Reel Modal CTA: ${reel.title}`, reel.niche)
+                      }
+                    >
+                      <MessageCircle size={15} />
+                      <span>Want a reel like this?</span>
+                    </a>
+                  )}
                 </div>
               </div>
             </div>

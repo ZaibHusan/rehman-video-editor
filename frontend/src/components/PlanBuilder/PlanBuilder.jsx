@@ -1,40 +1,21 @@
 import { useMemo, useState } from 'react';
 import { Check, Copy, MessageCircle } from 'lucide-react';
-import { buildWhatsAppUrl } from '../../utils/whatsapp.js';
+import { greeting, buildWhatsAppUrl } from '../../utils/whatsapp.js';
 import './PlanBuilder.css';
 
 export default function PlanBuilder({ brand, planBuilder, onTrack }) {
-  const niches = useMemo(
-    () =>
-      Array.isArray(planBuilder?.niches) && planBuilder.niches.length > 0
-        ? planBuilder.niches
-        : [
-            { name: 'Real Estate' },
-            { name: 'Talking Head' },
-            { name: 'Automotive' },
-            { name: 'Dental & Clinics' },
-            { name: 'DTC & E-commerce' },
-            { name: 'Restaurants' },
-            { name: 'Others' },
-          ],
-    [planBuilder]
-  );
-
-  const platformsList = useMemo(
-    () => planBuilder?.platforms || ['Instagram', 'TikTok', 'YouTube Shorts', 'Facebook'],
-    [planBuilder]
-  );
+  const { niches, platforms: platformsList } = planBuilder;
 
   const [reelsPerMonth, setReelsPerMonth] = useState(12);
-  const [rawSelectedNiche, setSelectedNiche] = useState(niches[0]?.name || 'Real Estate');
-  const [selectedPlatforms, setSelectedPlatforms] = useState(['Instagram', 'TikTok']);
+  const [rawSelectedNiche, setSelectedNiche] = useState(niches[0].name);
+  const [selectedPlatforms, setSelectedPlatforms] = useState(() => platformsList.slice(0, 2));
   const [clientName, setClientName] = useState('');
   const [customEditedMsg, setCustomEditedMsg] = useState(null);
   const [copied, setCopied] = useState(false);
 
   const selectedNiche = niches.some((n) => n.name === rawSelectedNiche)
     ? rawSelectedNiche
-    : niches[0]?.name || 'Real Estate';
+    : niches[0].name;
 
   const togglePlatform = (p) => {
     setCustomEditedMsg(null);
@@ -43,11 +24,9 @@ export default function PlanBuilder({ brand, planBuilder, onTrack }) {
     );
   };
 
-  const firstBatchDays = reelsPerMonth <= 16 ? '3–4 days' : '4–5 days';
-
   const generatedMessage = useMemo(() => {
     const trimmedName = clientName.trim();
-    const intro = trimmedName ? `Hi Rehman! I'm ${trimmedName}.` : 'Hi Rehman!';
+    const intro = trimmedName ? `${greeting(brand)} I'm ${trimmedName}.` : greeting(brand);
 
     return [
       intro,
@@ -57,7 +36,7 @@ export default function PlanBuilder({ brand, planBuilder, onTrack }) {
       `• Platforms: ${selectedPlatforms.join(', ')}`,
       'When could we start?',
     ].join('\n');
-  }, [clientName, reelsPerMonth, selectedNiche, selectedPlatforms]);
+  }, [brand, clientName, reelsPerMonth, selectedNiche, selectedPlatforms]);
 
   const finalMessage = customEditedMsg !== null ? customEditedMsg : generatedMessage;
   const whatsappUrl = buildWhatsAppUrl(brand?.whatsappNumber, finalMessage);
@@ -73,23 +52,18 @@ export default function PlanBuilder({ brand, planBuilder, onTrack }) {
     }
   };
 
-  const cleanSubtext =
-    planBuilder?.subtext && !/pric/i.test(planBuilder.subtext)
-      ? planBuilder.subtext
-      : 'Choose how many reels you need, your industry and where you’ll post. Then review your WhatsApp message.';
-
   return (
     <section id="plan" className="rehman-plan">
       <div className="container">
         <div className="rehman-plan__head">
-          <span className="section-eyebrow">{planBuilder?.eyebrow || 'BUILD A PLAN'}</span>
+          <span className="section-eyebrow">{planBuilder?.eyebrow}</span>
           <h2 className="section-title">
-            {planBuilder?.headingBefore || 'Plan your '}
+            {planBuilder?.headingBefore}
             <span className="rehman-glow-word">
-              {planBuilder?.headingHighlight || 'monthly videos.'}
+              {planBuilder?.headingHighlight}
             </span>
           </h2>
-          <p className="rehman-plan__sub">{cleanSubtext}</p>
+          <p className="rehman-plan__sub">{planBuilder.subtext}</p>
         </div>
 
         <div className="rehman-builder">
@@ -172,8 +146,8 @@ export default function PlanBuilder({ brand, planBuilder, onTrack }) {
                 <span>Reels / month</span>
               </div>
               <div className="rehman-metric-tile">
-                <strong>{firstBatchDays}</strong>
-                <span>First delivery</span>
+                <strong>{selectedPlatforms.length}</strong>
+                <span>Platforms selected</span>
               </div>
             </div>
 

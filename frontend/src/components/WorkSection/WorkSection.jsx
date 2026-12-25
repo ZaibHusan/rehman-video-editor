@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Play } from 'lucide-react';
+import SmartPreviewVideo from '../VideoPlayer/SmartPreviewVideo.jsx';
 import './WorkSection.css';
 
 export default function WorkSection({
@@ -65,7 +66,7 @@ export default function WorkSection({
 
   const startItem = filteredReels.length === 0 ? 0 : safePageIdx * perView + 1;
   const endItem = Math.min(filteredReels.length, startItem + perView - 1);
-  const logoUrl = brand?.logo?.url || '/media/rehman-logo.webp';
+  const logoUrl = brand?.logo?.url;
 
   return (
     <section id="work" className="rehman-work">
@@ -122,22 +123,14 @@ export default function WorkSection({
               <div className="rehman-work-card__phone">
                 <div className="rehman-work-card__progress" />
                 <div className="rehman-work-card__author">
-                  <img src={logoUrl} alt="Rehman" width="22" height="22" loading="lazy" />
-                  <span>{brand?.shortName || 'Rehman'}</span>
+                  {logoUrl && <img src={logoUrl} alt="" width="22" height="22" loading="lazy" />}
+                  <span>{brand?.shortName || brand?.name}</span>
                 </div>
 
-                <video
-                  src={reel.video?.url}
-                  poster={reel.poster?.url || '/media/hero-poster.jpg'}
-                  muted
-                  loop
-                  playsInline
-                  preload="metadata"
-                  onMouseEnter={(e) => e.currentTarget.play().catch(() => {})}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.pause();
-                    e.currentTarget.currentTime = 0;
-                  }}
+                <SmartPreviewVideo
+                  video={reel.video}
+                  poster={reel.poster}
+                  mode="hover-preview"
                   className="rehman-work-card__video"
                 />
 

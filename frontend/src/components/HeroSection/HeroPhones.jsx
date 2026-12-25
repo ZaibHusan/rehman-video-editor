@@ -1,14 +1,15 @@
 import { useEffect, useRef } from 'react';
 import { Play, Sparkles } from 'lucide-react';
+import SmartPreviewVideo from '../VideoPlayer/SmartPreviewVideo.jsx';
 import './HeroPhones.css';
 
-const slots = ['left', 'center', 'right'];
+const slots = [[], ['center'], ['left', 'right'], ['left', 'center', 'right']];
 
 export default function HeroPhones({ brand, reels = [], onOpenReelViewer }) {
   const stageRef = useRef(null);
   const featured = reels.filter((reel) => reel.featuredInHero);
-  const phones = (featured.length >= 3 ? featured : reels).slice(0, 3);
-  const logoUrl = brand?.logo?.url || '/media/rehman-logo.webp';
+  const phones = featured.slice(0, 3);
+  const logoUrl = brand?.logo?.url;
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -46,7 +47,7 @@ export default function HeroPhones({ brand, reels = [], onOpenReelViewer }) {
           <button
             type="button"
             key={reel._id || idx}
-            className={`rehman-phone rehman-phone--${slots[idx]}`}
+            className={`rehman-phone rehman-phone--${slots[phones.length][idx]}`}
             data-cursor="play"
             aria-label={`Watch ${reel.title}`}
             onClick={() => onOpenReelViewer(reel, reels)}
@@ -58,13 +59,16 @@ export default function HeroPhones({ brand, reels = [], onOpenReelViewer }) {
                 <span />
               </span>
               <span className="rehman-phone__top">
-                <img src={logoUrl} alt="" width="21" height="21" />
-                {brand?.shortName || 'Rehman'}
+                {logoUrl && <img src={logoUrl} alt="" width="21" height="21" />}
+                {brand?.shortName || brand?.name}
               </span>
-              <video src={reel.video?.url}
-                poster={reel.poster?.url || '/media/hero-poster.jpg'}
-                autoPlay muted loop playsInline preload="metadata"
-                className="rehman-phone__video" />
+              <SmartPreviewVideo
+                video={reel.video}
+                poster={reel.poster}
+                mode="autoplay-viewport"
+                eager={idx === Math.floor(phones.length / 2)}
+                className="rehman-phone__video"
+              />
               <span className="rehman-phone__overlay">
                 <span className="rehman-phone__niche">{reel.niche}</span>
                 <span className="rehman-phone__title">{reel.title}</span>

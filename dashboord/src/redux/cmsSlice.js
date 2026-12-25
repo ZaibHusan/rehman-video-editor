@@ -26,19 +26,7 @@ const cmsSlice = createSlice({
     },
     setCmsBundle: (state, action) => {
       const p = action.payload || {};
-      if (p.siteContent) {
-        const sc = structuredClone(p.siteContent);
-        if (sc.brand?.name) sc.brand.name = sc.brand.name.replace(/^(?:H\.?\s+)+/i, '');
-        if (sc.brand?.shortName) {
-          sc.brand.shortName = sc.brand.shortName.replace(/^(?:H\.?\s+)+/i, '');
-        }
-        if (sc.whatsappBot?.botName) {
-          sc.whatsappBot.botName = sc.whatsappBot.botName.replace(/^(?:H\.?\s+)+/i, '');
-        }
-        state.siteContent = sc;
-      } else {
-        state.siteContent = null;
-      }
+      state.siteContent = p.siteContent ?? null;
       state.reels = p.reels || [];
       state.viralVideos = p.viralVideos || [];
       state.testimonials = p.testimonials || [];

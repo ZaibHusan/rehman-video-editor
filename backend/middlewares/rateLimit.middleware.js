@@ -41,3 +41,9 @@ export const analyticsRateLimiter = createSlidingRateLimiter({
   max: 120,
   message: 'Analytics event rate limit reached.',
 });
+
+export const uploadSignRateLimiter = createSlidingRateLimiter({
+  windowMs: 60 * 1000,
+  max: 60,
+  message: 'Too many upload initialization requests. Please wait a moment and try again.',
+});

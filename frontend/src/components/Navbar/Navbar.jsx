@@ -16,7 +16,7 @@ const MOBILE_NAV_ITEMS = NAV_ITEMS.filter(({ id }) =>
   ['home', 'about', 'services', 'work', 'testimonials'].includes(id)
 );
 
-export default function Navbar({ brand, onTrack }) {
+export default function Navbar({ brand, sections, onTrack }) {
   const headerRef = useRef(null);
   const toggleRef = useRef(null);
   const [activeId, setActiveId] = useState('home');
@@ -90,9 +90,10 @@ export default function Navbar({ brand, onTrack }) {
     onTrack?.('button_click', `Nav: ${label}`);
   };
 
-  const logoUrl = brand?.logo?.url || '/media/rehman-logo.webp';
-  const displayName = (brand?.shortName || brand?.name || 'Rehman').replace(/^(?:H\.?\s+)+/i, '');
-
+  const logoUrl = brand?.logo?.url;
+  const displayName = brand?.shortName || brand?.name;
+  const projectTarget = sections.plan ? 'plan' : sections.contact ? 'contact' : null;
+  const whatsappUrl = buildWhatsAppUrl(brand?.whatsappNumber);
   return (
     <>
       <div
@@ -109,22 +110,24 @@ export default function Navbar({ brand, onTrack }) {
             onClick={() => handleNavClick('home', 'Logo Home')}
             aria-label="Go to top"
           >
-            <span className="rehman-brand__avatar-wrap">
-              <img
-                src={logoUrl}
-                alt={displayName}
-                className="rehman-brand__avatar"
-                width="34"
-                height="34"
-              />
-              <span className="rehman-brand__dot" />
-            </span>
+            {logoUrl && (
+              <span className="rehman-brand__avatar-wrap">
+                <img
+                  src={logoUrl}
+                  alt={displayName}
+                  className="rehman-brand__avatar"
+                  width="34"
+                  height="34"
+                />
+                <span className="rehman-brand__dot" />
+              </span>
+            )}
             <span className="rehman-brand__text">{displayName}</span>
           </button>
 
           {/* Desktop Centered Glass Navigation with Creative Top-Light Active Beam */}
           <nav className="rehman-nav-links" aria-label="Primary navigation">
-            {NAV_ITEMS.map((item) => {
+            {NAV_ITEMS.filter(({ id }) => sections[id]).map((item) => {
               const isActive = activeId === item.id;
               return (
                 <button
@@ -143,14 +146,16 @@ export default function Navbar({ brand, onTrack }) {
 
           {/* Right CTA + Mobile Hamburger */}
           <div className="rehman-nav-actions">
-            <button
-              type="button"
-              className="rehman-nav-cta"
-              onClick={() => handleNavClick('plan', 'Navbar Start a Project')}
-            >
-              <Sparkles size={14} />
-              <span>Start a project</span>
-            </button>
+            {projectTarget && (
+              <button
+                type="button"
+                className="rehman-nav-cta"
+                onClick={() => handleNavClick(projectTarget, 'Navbar Start a Project')}
+              >
+                <Sparkles size={14} />
+                <span>Start a project</span>
+              </button>
+            )}
 
             <button
               ref={toggleRef}
@@ -169,7 +174,7 @@ export default function Navbar({ brand, onTrack }) {
         </div>
 
         <nav id="mobile-navigation" className="rehman-mobile-nav" aria-label="Mobile navigation" hidden={!menuOpen}>
-          {MOBILE_NAV_ITEMS.map(({ id, label }) => (
+          {MOBILE_NAV_ITEMS.filter(({ id }) => sections[id]).map(({ id, label }) => (
             <button
               key={id}
               type="button"
@@ -181,20 +186,22 @@ export default function Navbar({ brand, onTrack }) {
               <ChevronRight size={17} aria-hidden="true" />
             </button>
           ))}
-          <div className="rehman-mobile-actions">
-            <a
-              href={buildWhatsAppUrl(brand?.whatsappNumber)}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => {
-                setMenuOpen(false);
-                onTrack?.('button_click', 'Nav: WhatsApp');
-              }}
-            >
-              <MessageCircle size={18} aria-hidden="true" />
-              Contact us on WhatsApp
-            </a>
-          </div>
+          {whatsappUrl && (
+            <div className="rehman-mobile-actions">
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onTrack?.('button_click', 'Nav: WhatsApp');
+                }}
+              >
+                <MessageCircle size={18} aria-hidden="true" />
+                Contact us on WhatsApp
+              </a>
+            </div>
+          )}
         </nav>
       </header>
     </>

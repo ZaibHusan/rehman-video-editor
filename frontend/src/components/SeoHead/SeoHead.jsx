@@ -1,13 +1,26 @@
-import { useEffect } from 'react';
+export default function SeoHead({ brand, hero }) {
+  const title = [brand.name, hero?.eyebrow].filter(Boolean).join(' · ') || 'Portfolio';
+  const description = hero?.brandSubheadline || brand.tagline;
+  const logo = brand.logo?.url;
+  const person = {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: brand.name,
+    jobTitle: hero?.eyebrow,
+    email: brand.email,
+    sameAs: [brand.socials?.instagram, brand.socials?.tiktok, brand.socials?.linktree].filter(Boolean),
+  };
 
-export default function SeoHead({ title, description }) {
-  useEffect(() => {
-    if (title) document.title = title;
-    if (description) {
-      const meta = document.querySelector('meta[name="description"]');
-      if (meta) meta.setAttribute('content', description);
-    }
-  }, [title, description]);
-
-  return null;
+  return (
+    <>
+      <title>{title}</title>
+      <meta property="og:type" content="website" />
+      <meta property="og:title" content={title} />
+      {description && <meta name="description" content={description} />}
+      {description && <meta property="og:description" content={description} />}
+      {logo && <link rel="icon" href={logo} />}
+      {logo && <meta property="og:image" content={logo} />}
+      {brand.name && <script type="application/ld+json">{JSON.stringify(person)}</script>}
+    </>
+  );
 }

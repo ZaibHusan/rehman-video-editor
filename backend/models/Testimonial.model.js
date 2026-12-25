@@ -7,11 +7,11 @@ const testimonialSchema = new mongoose.Schema(
     quote: { type: String, default: '', trim: true },
     video: {
       url: { type: String, required: true },
-      publicId: { type: String, default: 'seed-testimonial-video' },
+      publicId: { type: String, default: '' },
     },
     poster: {
-      url: { type: String, default: '/media/intro-poster.jpg' },
-      publicId: { type: String, default: 'seed-testimonial-poster' },
+      url: { type: String, default: '' },
+      publicId: { type: String, default: '' },
     },
     order: { type: Number, default: 0 },
     isActive: { type: Boolean, default: true },

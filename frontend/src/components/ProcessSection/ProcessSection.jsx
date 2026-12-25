@@ -71,7 +71,7 @@ export default function ProcessSection({ processSteps, onTrack }) {
           <div>
             <span className="section-eyebrow">HOW WE WORK</span>
             <h2 className="section-title">
-              From brief to delivery in <span className="rehman-blue-hl">six steps.</span>
+              From brief to delivery in <span className="rehman-blue-hl">{steps.length} {steps.length === 1 ? 'step' : 'steps'}.</span>
             </h2>
           </div>
           <p className="rehman-process__sub">

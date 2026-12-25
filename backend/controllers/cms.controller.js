@@ -1,4 +1,5 @@
 import {
+  cleanupDraftUploadService,
   createReelService,
   createTestimonialService,
   createViralVideoService,
@@ -7,10 +8,12 @@ import {
   deleteViralVideoService,
   getAdminCmsBundleService,
   getPublicPortfolioBundleService,
+  getUploadSignatureService,
   updateReelService,
   updateSiteContentService,
   updateTestimonialService,
   updateViralVideoService,
+  uploadMediaChunkService,
   uploadSingleMediaService,
 } from '../services/cms.service.js';
 
@@ -32,6 +35,33 @@ export async function getAdminCmsController(_req, res) {
   });
 }
 
+export async function getUploadSignatureController(req, res) {
+  const data = await getUploadSignatureService(req.body);
+  return res.status(200).json({
+    success: true,
+    message: 'Upload ticket generated.',
+    data,
+  });
+}
+
+export async function uploadMediaChunkController(req, res) {
+  const data = await uploadMediaChunkService(req.file, req.body);
+  return res.status(200).json({
+    success: true,
+    message: data.done ? 'Chunked media upload finalized.' : 'Chunk received.',
+    data,
+  });
+}
+
+export async function cleanupDraftUploadController(req, res) {
+  const data = await cleanupDraftUploadService(req.body);
+  return res.status(200).json({
+    success: true,
+    message: 'Draft media cleanup processed.',
+    data,
+  });
+}
+
 export async function updateSiteContentController(req, res) {
   const data = await updateSiteContentService(req.body);
   return res.status(200).json({
@@ -42,7 +72,7 @@ export async function updateSiteContentController(req, res) {
 }
 
 export async function uploadMediaController(req, res) {
-  const data = await uploadSingleMediaService(req.file, 'rehman-portfolio/cms');
+  const data = await uploadSingleMediaService(req.file, req.body?.folder || 'rehman-portfolio/cms');
   return res.status(200).json({
     success: true,
     message: 'Media uploaded successfully.',

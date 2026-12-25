@@ -13,6 +13,10 @@ function withProgress(onProgress) {
 
 export const getAdminCmsApi = () => api.get('/cms/admin');
 export const updateSiteContentApi = (payload) => api.put('/cms/site-content', payload);
+
+export const getUploadSignatureApi = (payload) => api.post('/cms/upload-signature', payload);
+export const cleanupDraftUploadApi = (payload) => api.post('/cms/upload-cleanup', payload);
+
 export const uploadCmsMediaApi = (formData, onProgress) =>
   api.post('/cms/upload', formData, withProgress(onProgress));
 

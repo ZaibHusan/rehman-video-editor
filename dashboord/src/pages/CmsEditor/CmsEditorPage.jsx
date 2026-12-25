@@ -1,9 +1,13 @@
 import { useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   CheckCircle2,
   Image as ImageIcon,
   Loader2,
+  Pause,
+  Play,
   Plus,
+  RotateCcw,
   Save,
   Trash2,
   Upload,
@@ -34,62 +38,164 @@ const DEFAULT_INDUSTRIES = [
   'Others',
 ];
 
-const DEFAULT_CHAT_REPLIES = [
-  'I need to edit video right now',
-  'I need monthly video editing',
-  'What is your package pricing?',
-];
-
-const DEFAULT_AVATAR_TAGS = [
-  'Viral Reels & Hooks',
-  'Motion Graphics & Captions',
-  'Talking-Head & Real Estate',
-];
-
 function formatFileSize(file) {
   if (!file?.size) return '';
   const mb = file.size / (1024 * 1024);
   return mb >= 1 ? `${mb.toFixed(1)} MB` : `${Math.max(1, Math.round(file.size / 1024))} KB`;
 }
 
-function UploadProgressBox({ uploadState, fieldKey, successLabel = 'Uploaded & live on website!' }) {
-  const isUploading = uploadState?.activeKey === fieldKey;
-  const isJustDone = !isUploading && uploadState?.completedKey === fieldKey;
+function UploadProgressBox({
+  uploadState,
+  fieldKey,
+  onPause,
+  onResume,
+  onCancel,
+  onDismiss,
+  successLabel = 'Uploaded & live on website!',
+}) {
+  const isTarget = uploadState?.targetKey === fieldKey || uploadState?.activeKey === fieldKey;
+  const phase = isTarget ? uploadState?.phase : 'idle';
+  const isJustDone = !isTarget && uploadState?.completedKey === fieldKey;
 
-  if (isUploading) {
-    const isProcessing = uploadState.phase === 'processing';
+  if (isTarget && ['uploading', 'retrying', 'paused', 'processing'].includes(phase)) {
+    const isProcessing = phase === 'processing';
+    const isPaused = phase === 'paused';
+    const isRetrying = phase === 'retrying';
+    const multiChunk = (uploadState.totalChunks || 1) > 1;
+
+    const metrics = [
+      uploadState.uploadedLabel || uploadState.fileSizeMb,
+      !isPaused && !isProcessing ? uploadState.speedLabel : '',
+      !isPaused ? uploadState.etaLabel : '',
+      multiChunk && !isProcessing
+        ? `Chunk ${uploadState.chunkIndex || 1}/${uploadState.totalChunks}`
+        : '',
+    ].filter(Boolean);
+
     return (
-      <div className="adm-progress-card" role="status" aria-live="polite">
+      <div
+        className={`adm-progress-card ${isPaused ? 'is-paused' : ''} ${isRetrying ? 'is-retrying' : ''}`}
+        role="status"
+        aria-live="polite"
+      >
         <div className="adm-progress-card__top">
           <span className="adm-progress-card__title">
-            <Loader2 size={16} className="adm-spin" />
+            {isPaused ? (
+              <Pause size={16} />
+            ) : isRetrying ? (
+              <AlertTriangle size={16} />
+            ) : (
+              <Loader2 size={16} className="adm-spin" />
+            )}
             <span>
               {isProcessing
-                ? 'Finalizing HD media on Cloudinary...'
-                : `Uploading ${uploadState.fileName}`}
+                ? 'Saving changes…'
+                : isPaused
+                  ? `Paused: ${uploadState.fileName}`
+                  : isRetrying
+                    ? `Reconnecting: ${uploadState.fileName}`
+                    : `Uploading ${uploadState.fileName}`}
             </span>
           </span>
           <strong className="adm-progress-card__pct">{uploadState.percent}%</strong>
         </div>
 
-        <div className="adm-progress-track">
+        <div className="adm-progress-track" role="progressbar" aria-label="File upload" aria-valuenow={uploadState.percent}>
           <div
             className="adm-progress-fill"
-            style={{ width: `${Math.max(5, uploadState.percent)}%` }}
+            style={{ width: `${uploadState.percent}%` }}
           />
         </div>
 
-        <small className="adm-progress-card__sub">
-          {uploadState.fileSizeMb ? `${uploadState.fileSizeMb} · ` : ''}
-          {isProcessing
-            ? 'Almost done — optimizing HD playback quality'
-            : 'Please keep this page open until 100%'}
-        </small>
+        <div className="adm-progress-card__footer">
+          <small className="adm-progress-card__sub">
+            {uploadState.statusNote ||
+              (metrics.length > 0
+                ? metrics.join(' · ')
+                : 'Chunked resumable upload active')}
+          </small>
+
+          {!isProcessing && (
+            <div className="adm-progress-card__actions">
+              {phase === 'uploading' && onPause && (
+                <button
+                  type="button"
+                  className="adm-progress-btn"
+                  onClick={onPause}
+                >
+                  <Pause size={12} />
+                  <span>Pause</span>
+                </button>
+              )}
+              {isPaused && onResume && (
+                <button
+                  type="button"
+                  className="adm-progress-btn adm-progress-btn--primary"
+                  onClick={onResume}
+                >
+                  <Play size={12} />
+                  <span>Resume</span>
+                </button>
+              )}
+              {onCancel && (
+                <button
+                  type="button"
+                  className="adm-progress-btn adm-progress-btn--danger"
+                  onClick={onCancel}
+                >
+                  <X size={12} />
+                  <span>Cancel</span>
+                </button>
+              )}
+            </div>
+          )}
+        </div>
       </div>
     );
   }
 
-  if (isJustDone) {
+  if (isTarget && phase === 'error') {
+    return (
+      <div className="adm-progress-card is-error" role="alert">
+        <div className="adm-progress-card__top">
+          <span className="adm-progress-card__title">
+            <AlertTriangle size={16} />
+            <span>Upload interrupted{uploadState.fileName ? ` · ${uploadState.fileName}` : ''}</span>
+          </span>
+          {uploadState.percent > 0 && (
+            <strong className="adm-progress-card__pct">{uploadState.percent}%</strong>
+          )}
+        </div>
+        <small className="adm-progress-card__sub adm-progress-card__sub--err">
+          {uploadState.errorMessage || 'Network connection failed. Previously uploaded chunks are saved.'}
+        </small>
+        <div className="adm-progress-card__actions">
+          {uploadState.canResume && onResume && (
+            <button
+              type="button"
+              className="adm-progress-btn adm-progress-btn--primary"
+              onClick={onResume}
+            >
+              <RotateCcw size={12} />
+              <span>Retry / Resume</span>
+            </button>
+          )}
+          {onDismiss && (
+            <button
+              type="button"
+              className="adm-progress-btn"
+              onClick={onDismiss}
+            >
+              <X size={12} />
+              <span>Dismiss</span>
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  if ((isTarget && phase === 'done') || isJustDone) {
     return (
       <div className="adm-upload-done" role="status">
         <CheckCircle2 size={16} />
@@ -112,6 +218,10 @@ export default function CmsEditorPage() {
     uploadState,
     saveSiteContent,
     uploadSingleFile,
+    pauseActiveUpload,
+    resumePausedOrFailedUpload,
+    cancelActiveUpload,
+    dismissUploadFeedback,
     saveReel,
     removeReel,
     saveViral,
@@ -186,7 +296,21 @@ export default function CmsEditorPage() {
 
   if (!draft) return null;
 
-  const isAnyUploading = Boolean(uploadState?.activeKey);
+  const isAnyUploading = Boolean(uploadState?.activeKey) || uploadState?.phase === 'paused';
+
+  const progressControls = {
+    onPause: pauseActiveUpload,
+    onResume: resumePausedOrFailedUpload,
+    onCancel: cancelActiveUpload,
+    onDismiss: dismissUploadFeedback,
+  };
+
+  const replaceObjectUrl = (oldUrl, nextFile) => {
+    if (oldUrl && oldUrl.startsWith('blob:')) {
+      URL.revokeObjectURL(oldUrl);
+    }
+    return nextFile ? URL.createObjectURL(nextFile) : oldUrl;
+  };
 
   const selectedReelNiche =
     reelForm.niche && fixedIndustries.includes(reelForm.niche)
@@ -198,21 +322,27 @@ export default function CmsEditorPage() {
       ? viralForm.niche
       : fixedIndustries[0] || 'Real Estate';
 
-  // Direct Upload + Immediate Auto-Save to Website so user never loses an uploaded video/image!
-  const handleDirectUploadAndSave = async (e, fieldKey, buildNextDraftAndPayload) => {
+  // Direct Chunked Upload + Immediate Auto-Save to Website (supports Pause/Resume seamlessly!)
+  const handleDirectUploadAndSave = async (
+    e,
+    fieldKey,
+    buildNextDraftAndPayload,
+    folder = 'rehman-portfolio/cms'
+  ) => {
     const file = e.target.files?.[0];
     if (!file) return;
     e.target.value = '';
-    const media = await uploadSingleFile(file, fieldKey);
-    if (!media?.url) return;
-
-    const currentBase = structuredClone(draft);
-    const { nextDraft, savePayload } = buildNextDraftAndPayload(currentBase, media);
-    setEditedContent(nextDraft);
-    const saved = await saveSiteContent(savePayload, true);
-    if (saved) {
-      notify('Uploaded & saved live on website!');
-    }
+    await uploadSingleFile(file, fieldKey, folder, async (media) => {
+      if (!media?.url) return;
+      const currentBase = structuredClone(draft);
+      const { nextDraft, savePayload } = buildNextDraftAndPayload(currentBase, media);
+      setEditedContent(nextDraft);
+      const saved = await saveSiteContent(savePayload, true);
+      if (saved) {
+        notify('Uploaded & saved live on website!');
+      }
+      return saved;
+    });
   };
 
   const handleAddIndustry = async () => {
@@ -308,16 +438,13 @@ export default function CmsEditorPage() {
       notify('Please choose an HD video file first.', 'error');
       return;
     }
-    const fd = new FormData();
-    fd.append('title', reelForm.title);
-    fd.append('niche', selectedReelNiche);
-    fd.append('captionHook', reelForm.captionHook);
-    fd.append('featuredInHero', String(reelForm.featuredInHero));
-    if (reelForm.videoFile) fd.append('video', reelForm.videoFile);
-    if (reelForm.posterFile) fd.append('poster', reelForm.posterFile);
-
-    const ok = await saveReel(reelForm.id, fd, reelForm.videoFile || reelForm.posterFile);
-    if (ok) resetReelForm();
+    const payload = {
+      title: reelForm.title,
+      niche: selectedReelNiche,
+      captionHook: reelForm.captionHook,
+      featuredInHero: String(reelForm.featuredInHero),
+    };
+    await saveReel(reelForm.id, payload, reelForm.videoFile, reelForm.posterFile, resetReelForm);
   };
 
   const resetViralForm = () =>
@@ -343,19 +470,16 @@ export default function CmsEditorPage() {
       notify('Please choose an HD video file first.', 'error');
       return;
     }
-    const fd = new FormData();
-    fd.append('title', viralForm.title);
-    fd.append('clientName', viralForm.clientName);
-    fd.append('niche', selectedViralNiche);
-    fd.append('platform', viralForm.platform);
-    fd.append('viewsLabel', viralForm.viewsLabel);
-    fd.append('metricNote', viralForm.metricNote);
-    fd.append('liveUrl', viralForm.liveUrl);
-    if (viralForm.videoFile) fd.append('video', viralForm.videoFile);
-    if (viralForm.posterFile) fd.append('poster', viralForm.posterFile);
-
-    const ok = await saveViral(viralForm.id, fd, viralForm.videoFile || viralForm.posterFile);
-    if (ok) resetViralForm();
+    const payload = {
+      title: viralForm.title,
+      clientName: viralForm.clientName,
+      niche: selectedViralNiche,
+      platform: viralForm.platform,
+      viewsLabel: viralForm.viewsLabel,
+      metricNote: viralForm.metricNote,
+      liveUrl: viralForm.liveUrl,
+    };
+    await saveViral(viralForm.id, payload, viralForm.videoFile, viralForm.posterFile, resetViralForm);
   };
 
   const resetTestForm = () =>
@@ -377,19 +501,22 @@ export default function CmsEditorPage() {
       notify('Please choose a review video file first.', 'error');
       return;
     }
-    const fd = new FormData();
-    fd.append('clientName', testForm.clientName);
-    fd.append('role', testForm.role);
-    fd.append('quote', testForm.quote);
-    if (testForm.videoFile) fd.append('video', testForm.videoFile);
-    if (testForm.posterFile) fd.append('poster', testForm.posterFile);
-
-    const ok = await saveTestimonial(testForm.id, fd, testForm.videoFile || testForm.posterFile);
-    if (ok) resetTestForm();
+    const payload = {
+      clientName: testForm.clientName,
+      role: testForm.role,
+      quote: testForm.quote,
+    };
+    await saveTestimonial(
+      testForm.id,
+      payload,
+      testForm.videoFile,
+      testForm.posterFile,
+      resetTestForm
+    );
   };
 
   const avatarTags = [0, 1, 2].map(
-    (idx) => draft.hero?.gestureServices?.[idx] ?? DEFAULT_AVATAR_TAGS[idx]
+    (idx) => draft.hero?.gestureServices?.[idx] ?? ''
   );
   const updateAvatarTag = (idx, value) => {
     const next = [...avatarTags];
@@ -401,7 +528,7 @@ export default function CmsEditorPage() {
   };
 
   const chatReplies = [0, 1, 2].map(
-    (idx) => draft.whatsappBot?.quickReplies?.[idx] ?? DEFAULT_CHAT_REPLIES[idx]
+    (idx) => draft.whatsappBot?.quickReplies?.[idx] ?? ''
   );
   const updateChatReply = (idx, value) => {
     const next = [...chatReplies];
@@ -415,8 +542,8 @@ export default function CmsEditorPage() {
   const servicesList = Array.isArray(draft.services?.items) ? draft.services.items : [];
   const marqueeList = Array.isArray(draft.marqueeItems) ? draft.marqueeItems : [];
   const currentIntroThumb =
-    draft.brand?.portrait?.url || draft.about?.introPosterUrl || '/media/rehman-portrait.webp';
-  const cleanAboutCta = (draft.about?.ctaText || 'See my work').replace(/\s*[↓→]\s*$/, '');
+    draft.brand?.portrait?.url || draft.about?.introPosterUrl;
+  const cleanAboutCta = (draft.about?.ctaText || '').replace(/\s*[↓→]\s*$/, '');
 
   return (
     <div className="adm-cms">
@@ -529,6 +656,7 @@ export default function CmsEditorPage() {
                 <UploadProgressBox
                   uploadState={uploadState}
                   fieldKey="brandLogo"
+                  {...progressControls}
                   successLabel="New logo uploaded & saved live!"
                 />
               </div>
@@ -711,6 +839,19 @@ export default function CmsEditorPage() {
             {Array.isArray(draft.hero?.facts) && draft.hero.facts.length > 0 && (
               <div className="adm-subpanel">
                 <h3>3 Hero Highlight Facts</h3>
+                {draft.hasPresetFact && (
+                  <label className="adm-checkbox-row">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(draft.hero.factsReviewed)}
+                      onChange={(e) => setDraft({
+                        ...draft,
+                        hero: { ...draft.hero, factsReviewed: e.target.checked },
+                      })}
+                    />
+                    <span>Publish the original experience figure. I’ve checked it.</span>
+                  </label>
+                )}
                 <div className="adm-grid-3">
                   {draft.hero.facts.map((fact, idx) => (
                     <div key={idx} className="adm-fact-pair">
@@ -940,7 +1081,11 @@ export default function CmsEditorPage() {
                       disabled={isAnyUploading}
                       onChange={(e) =>
                         handleDirectUploadAndSave(e, 'introVid', (base, media) => {
-                          const nextAbout = { ...base.about, introVideoUrl: media.url };
+                          const nextAbout = {
+                            ...base.about,
+                            introVideoUrl: media.url,
+                            introVideoPublicId: media.publicId || '',
+                          };
                           return {
                             nextDraft: { ...base, about: nextAbout },
                             savePayload: { about: nextAbout },
@@ -954,7 +1099,8 @@ export default function CmsEditorPage() {
                 <UploadProgressBox
                   uploadState={uploadState}
                   fieldKey="introVid"
-                  successLabel="New Intro Video uploaded & saved live on website!"
+                  {...progressControls}
+                  successLabel="New Intro Video uploaded & saved live with Adaptive HLS!"
                 />
 
                 {uploadState.activeKey !== 'introVid' && draft.about?.introVideoUrl && (
@@ -965,6 +1111,7 @@ export default function CmsEditorPage() {
                       </span>
                     )}
                     <video
+                      preload="none"
                       key={draft.about.introVideoUrl}
                       src={draft.about.introVideoUrl}
                       poster={currentIntroThumb}
@@ -1011,6 +1158,7 @@ export default function CmsEditorPage() {
                 <UploadProgressBox
                   uploadState={uploadState}
                   fieldKey="introThumb"
+                  {...progressControls}
                   successLabel="New Thumbnail uploaded & saved live on website!"
                 />
 
@@ -1033,6 +1181,19 @@ export default function CmsEditorPage() {
 
             <div className="adm-subpanel">
               <h3>4 Key Experience Stats</h3>
+              {draft.hasPresetStats && (
+                <label className="adm-checkbox-row">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(draft.about.statsReviewed)}
+                    onChange={(e) => setDraft({
+                      ...draft,
+                      about: { ...draft.about, statsReviewed: e.target.checked },
+                    })}
+                  />
+                  <span>Publish the original stats. I’ve checked these numbers.</span>
+                </label>
+              )}
               <div className="adm-grid-2">
                 {(draft.about?.stats || []).map((st, idx) => (
                   <div key={idx} className="adm-fact-pair">
@@ -1075,8 +1236,8 @@ export default function CmsEditorPage() {
                     ...servicesList,
                     {
                       id: `service-${Date.now()}`,
-                      title: 'New Service',
-                      tag: 'HD Editing',
+                      title: '',
+                      tag: '',
                     },
                   ];
                   setDraft({
@@ -1122,27 +1283,26 @@ export default function CmsEditorPage() {
                 <div key={svc.id || idx} className="adm-service-edit-card">
                   <div className="adm-service-edit-card__top">
                     <span className="adm-pill">#{String(idx + 1).padStart(2, '0')}</span>
-                    {servicesList.length > 1 && (
-                      <button
-                        type="button"
-                        className="adm-icon-del"
-                        title="Remove service"
-                        onClick={() => {
-                          const next = servicesList.filter((_, i) => i !== idx);
-                          setDraft({
-                            ...draft,
-                            services: { ...draft.services, items: next },
-                          });
-                        }}
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      className="adm-icon-del"
+                      title="Remove service"
+                      onClick={() => {
+                        const next = servicesList.filter((_, i) => i !== idx);
+                        setDraft({
+                          ...draft,
+                          services: { ...draft.services, items: next },
+                        });
+                      }}
+                    >
+                      <Trash2 size={14} />
+                    </button>
                   </div>
                   <div className="adm-grid-2">
                     <div className="adm-field">
                       <label>Service Name</label>
                       <input
+                        required
                         value={svc.title || ''}
                         onChange={(e) => {
                           const next = [...servicesList];
@@ -1272,66 +1432,40 @@ export default function CmsEditorPage() {
               </div>
             </div>
 
-            <div className="adm-grid-2">
-              <div className="adm-field">
-                <label>HD Video File (Cloudinary) *</label>
-                <label className={`adm-upload-box ${reelForm.videoFile ? 'has-file' : ''} ${isAnyUploading ? 'is-disabled' : ''}`}>
-                  <Video size={17} />
-                  <span>
-                    {reelForm.videoFile
-                      ? `Ready: ${reelForm.videoFile.name} (${formatFileSize(reelForm.videoFile)})`
-                      : reelForm.hasExistingVideo
-                        ? 'Replace existing video (optional)'
-                        : 'Choose HD Video (MP4 / MOV)'}
-                  </span>
-                  <input
-                    type="file"
-                    accept="video/*"
-                    hidden
-                    disabled={isAnyUploading}
-                    onChange={(e) => {
-                      const file = e.target.files?.[0] || null;
-                      setReelForm({
-                        ...reelForm,
-                        videoFile: file,
-                        previewUrl: file ? URL.createObjectURL(file) : reelForm.previewUrl,
-                      });
-                    }}
-                  />
-                </label>
-              </div>
-
-              <div className="adm-field">
-                <label>Custom Thumbnail (optional — auto-created if empty)</label>
-                <label className={`adm-upload-box ${reelForm.posterFile ? 'has-file' : ''} ${isAnyUploading ? 'is-disabled' : ''}`}>
-                  <ImageIcon size={17} />
-                  <span>
-                    {reelForm.posterFile
-                      ? `Ready: ${reelForm.posterFile.name} (${formatFileSize(reelForm.posterFile)})`
-                      : 'Choose Cover Thumbnail (optional)'}
-                  </span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    hidden
-                    disabled={isAnyUploading}
-                    onChange={(e) => {
-                      const file = e.target.files?.[0] || null;
-                      setReelForm({
-                        ...reelForm,
-                        posterFile: file,
-                        posterPreviewUrl: file
-                          ? URL.createObjectURL(file)
-                          : reelForm.posterPreviewUrl,
-                      });
-                    }}
-                  />
-                </label>
-              </div>
+            <div className="adm-field">
+              <label>HD Video File (Cloudinary — thumbnail picked automatically) *</label>
+              <label className={`adm-upload-box ${reelForm.videoFile ? 'has-file' : ''} ${isAnyUploading ? 'is-disabled' : ''}`}>
+                <Video size={17} />
+                <span>
+                  {reelForm.videoFile
+                    ? `Ready: ${reelForm.videoFile.name} (${formatFileSize(reelForm.videoFile)})`
+                    : reelForm.hasExistingVideo
+                      ? 'Replace existing video (optional)'
+                      : 'Choose HD Video (MP4 / MOV)'}
+                </span>
+                <input
+                  type="file"
+                  accept="video/*"
+                  hidden
+                  disabled={isAnyUploading}
+                  onChange={(e) => {
+                    const file = e.target.files?.[0] || null;
+                    setReelForm({
+                      ...reelForm,
+                      videoFile: file,
+                      posterFile: null,
+                      previewUrl: file
+                        ? replaceObjectUrl(reelForm.previewUrl, file)
+                        : reelForm.previewUrl,
+                    });
+                  }}
+                />
+              </label>
             </div>
 
             {reelForm.previewUrl && (
               <video
+                preload={reelForm.previewUrl.startsWith('blob:') ? 'metadata' : 'none'}
                 src={reelForm.previewUrl}
                 poster={reelForm.posterPreviewUrl || undefined}
                 className="adm-cms__preview-vid"
@@ -1343,7 +1477,8 @@ export default function CmsEditorPage() {
             <UploadProgressBox
               uploadState={uploadState}
               fieldKey="reelForm"
-              successLabel="Reel video uploaded & added to your live portfolio!"
+              {...progressControls}
+              successLabel="Reel video uploaded & added to your live portfolio (Adaptive HLS ready)!"
             />
 
             <label className="adm-checkbox-row">
@@ -1509,66 +1644,40 @@ export default function CmsEditorPage() {
               />
             </div>
 
-            <div className="adm-grid-2">
-              <div className="adm-field">
-                <label>HD Video File (Cloudinary) *</label>
-                <label className={`adm-upload-box ${viralForm.videoFile ? 'has-file' : ''} ${isAnyUploading ? 'is-disabled' : ''}`}>
-                  <Video size={17} />
-                  <span>
-                    {viralForm.videoFile
-                      ? `Ready: ${viralForm.videoFile.name} (${formatFileSize(viralForm.videoFile)})`
-                      : viralForm.hasExistingVideo
-                        ? 'Replace existing video (optional)'
-                        : 'Choose HD Video (MP4 / MOV)'}
-                  </span>
-                  <input
-                    type="file"
-                    accept="video/*"
-                    hidden
-                    disabled={isAnyUploading}
-                    onChange={(e) => {
-                      const file = e.target.files?.[0] || null;
-                      setViralForm({
-                        ...viralForm,
-                        videoFile: file,
-                        previewUrl: file ? URL.createObjectURL(file) : viralForm.previewUrl,
-                      });
-                    }}
-                  />
-                </label>
-              </div>
-
-              <div className="adm-field">
-                <label>Custom Thumbnail (optional)</label>
-                <label className={`adm-upload-box ${viralForm.posterFile ? 'has-file' : ''} ${isAnyUploading ? 'is-disabled' : ''}`}>
-                  <ImageIcon size={17} />
-                  <span>
-                    {viralForm.posterFile
-                      ? `Ready: ${viralForm.posterFile.name} (${formatFileSize(viralForm.posterFile)})`
-                      : 'Choose Cover Thumbnail (optional)'}
-                  </span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    hidden
-                    disabled={isAnyUploading}
-                    onChange={(e) => {
-                      const file = e.target.files?.[0] || null;
-                      setViralForm({
-                        ...viralForm,
-                        posterFile: file,
-                        posterPreviewUrl: file
-                          ? URL.createObjectURL(file)
-                          : viralForm.posterPreviewUrl,
-                      });
-                    }}
-                  />
-                </label>
-              </div>
+            <div className="adm-field">
+              <label>HD Video File (Cloudinary — thumbnail picked automatically) *</label>
+              <label className={`adm-upload-box ${viralForm.videoFile ? 'has-file' : ''} ${isAnyUploading ? 'is-disabled' : ''}`}>
+                <Video size={17} />
+                <span>
+                  {viralForm.videoFile
+                    ? `Ready: ${viralForm.videoFile.name} (${formatFileSize(viralForm.videoFile)})`
+                    : viralForm.hasExistingVideo
+                      ? 'Replace existing video (optional)'
+                      : 'Choose HD Video (MP4 / MOV)'}
+                </span>
+                <input
+                  type="file"
+                  accept="video/*"
+                  hidden
+                  disabled={isAnyUploading}
+                  onChange={(e) => {
+                    const file = e.target.files?.[0] || null;
+                    setViralForm({
+                      ...viralForm,
+                      videoFile: file,
+                      posterFile: null,
+                      previewUrl: file
+                        ? replaceObjectUrl(viralForm.previewUrl, file)
+                        : viralForm.previewUrl,
+                    });
+                  }}
+                />
+              </label>
             </div>
 
             {viralForm.previewUrl && (
               <video
+                preload={viralForm.previewUrl.startsWith('blob:') ? 'metadata' : 'none'}
                 src={viralForm.previewUrl}
                 poster={viralForm.posterPreviewUrl || undefined}
                 className="adm-cms__preview-vid"
@@ -1580,7 +1689,8 @@ export default function CmsEditorPage() {
             <UploadProgressBox
               uploadState={uploadState}
               fieldKey="viralForm"
-              successLabel="Most-viewed edit uploaded & live on website!"
+              {...progressControls}
+              successLabel="Most-viewed edit uploaded & live on website (Adaptive HLS ready)!"
             />
 
             <div className="adm-cms__btn-row">
@@ -1689,66 +1799,40 @@ export default function CmsEditorPage() {
               />
             </div>
 
-            <div className="adm-grid-2">
-              <div className="adm-field">
-                <label>Review Video File (Cloudinary HD) *</label>
-                <label className={`adm-upload-box ${testForm.videoFile ? 'has-file' : ''} ${isAnyUploading ? 'is-disabled' : ''}`}>
-                  <Video size={17} />
-                  <span>
-                    {testForm.videoFile
-                      ? `Ready: ${testForm.videoFile.name} (${formatFileSize(testForm.videoFile)})`
-                      : testForm.hasExistingVideo
-                        ? 'Replace existing video (optional)'
-                        : 'Choose HD Video (MP4 / MOV)'}
-                  </span>
-                  <input
-                    type="file"
-                    accept="video/*"
-                    hidden
-                    disabled={isAnyUploading}
-                    onChange={(e) => {
-                      const file = e.target.files?.[0] || null;
-                      setTestForm({
-                        ...testForm,
-                        videoFile: file,
-                        previewUrl: file ? URL.createObjectURL(file) : testForm.previewUrl,
-                      });
-                    }}
-                  />
-                </label>
-              </div>
-
-              <div className="adm-field">
-                <label>Custom Thumbnail (optional)</label>
-                <label className={`adm-upload-box ${testForm.posterFile ? 'has-file' : ''} ${isAnyUploading ? 'is-disabled' : ''}`}>
-                  <ImageIcon size={17} />
-                  <span>
-                    {testForm.posterFile
-                      ? `Ready: ${testForm.posterFile.name} (${formatFileSize(testForm.posterFile)})`
-                      : 'Choose Cover Thumbnail (optional)'}
-                  </span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    hidden
-                    disabled={isAnyUploading}
-                    onChange={(e) => {
-                      const file = e.target.files?.[0] || null;
-                      setTestForm({
-                        ...testForm,
-                        posterFile: file,
-                        posterPreviewUrl: file
-                          ? URL.createObjectURL(file)
-                          : testForm.posterPreviewUrl,
-                      });
-                    }}
-                  />
-                </label>
-              </div>
+            <div className="adm-field">
+              <label>Review Video File (Cloudinary HD — thumbnail picked automatically) *</label>
+              <label className={`adm-upload-box ${testForm.videoFile ? 'has-file' : ''} ${isAnyUploading ? 'is-disabled' : ''}`}>
+                <Video size={17} />
+                <span>
+                  {testForm.videoFile
+                    ? `Ready: ${testForm.videoFile.name} (${formatFileSize(testForm.videoFile)})`
+                    : testForm.hasExistingVideo
+                      ? 'Replace existing video (optional)'
+                      : 'Choose HD Video (MP4 / MOV)'}
+                </span>
+                <input
+                  type="file"
+                  accept="video/*"
+                  hidden
+                  disabled={isAnyUploading}
+                  onChange={(e) => {
+                    const file = e.target.files?.[0] || null;
+                    setTestForm({
+                      ...testForm,
+                      videoFile: file,
+                      posterFile: null,
+                      previewUrl: file
+                        ? replaceObjectUrl(testForm.previewUrl, file)
+                        : testForm.previewUrl,
+                    });
+                  }}
+                />
+              </label>
             </div>
 
             {testForm.previewUrl && (
               <video
+                preload={testForm.previewUrl.startsWith('blob:') ? 'metadata' : 'none'}
                 src={testForm.previewUrl}
                 poster={testForm.posterPreviewUrl || undefined}
                 className="adm-cms__preview-vid"
@@ -1760,7 +1844,8 @@ export default function CmsEditorPage() {
             <UploadProgressBox
               uploadState={uploadState}
               fieldKey="testForm"
-              successLabel="Client review video uploaded & live on website!"
+              {...progressControls}
+              successLabel="Client review video uploaded & live on website (Adaptive HLS ready)!"
             />
 
             <div className="adm-cms__btn-row">
@@ -1834,7 +1919,7 @@ export default function CmsEditorPage() {
                   onClick={() => {
                     const next = [
                       ...(draft.clientLogos || []),
-                      { name: 'New Brand', initials: 'NB', niche: '', logoUrl: '' },
+                      { name: '', initials: '', niche: '', logoUrl: '' },
                     ];
                     setDraft({ ...draft, clientLogos: next });
                   }}
@@ -1858,6 +1943,7 @@ export default function CmsEditorPage() {
                       )}
                       <div className="adm-logo-edit-card__fields">
                         <input
+                          required
                           value={logo.name || ''}
                           placeholder="Brand name"
                           onChange={(e) => {
@@ -1879,7 +1965,7 @@ export default function CmsEditorPage() {
                                 type="file"
                                 accept="image/*"
                                 hidden
-                                disabled={isAnyUploading}
+                                disabled={isAnyUploading || !logo.name?.trim()}
                                 onChange={(e) =>
                                   handleDirectUploadAndSave(e, logoKey, (base, media) => {
                                     const next = [...(base.clientLogos || [])];
@@ -1892,24 +1978,23 @@ export default function CmsEditorPage() {
                                 }
                               />
                             </label>
-                            {(draft.clientLogos || []).length > 1 && (
-                              <button
-                                type="button"
-                                className="adm-icon-del"
-                                onClick={() => {
-                                  const next = (draft.clientLogos || []).filter((_, i) => i !== idx);
-                                  setDraft({ ...draft, clientLogos: next });
-                                }}
-                                title="Delete brand"
-                              >
-                                <Trash2 size={14} />
-                              </button>
-                            )}
+                            <button
+                              type="button"
+                              className="adm-icon-del"
+                              onClick={() => {
+                                const next = (draft.clientLogos || []).filter((_, i) => i !== idx);
+                                setDraft({ ...draft, clientLogos: next });
+                              }}
+                              title="Delete brand"
+                            >
+                              <Trash2 size={14} />
+                            </button>
                           </div>
                         )}
                         <UploadProgressBox
                           uploadState={uploadState}
                           fieldKey={logoKey}
+                          {...progressControls}
                           successLabel="Logo saved!"
                         />
                       </div>
@@ -1977,7 +2062,7 @@ export default function CmsEditorPage() {
                   onClick={() => {
                     const next = [
                       ...(draft.faqs || []),
-                      { question: 'New question?', answer: 'Write your answer here.' },
+                      { question: '', answer: '' },
                     ];
                     setDraft({ ...draft, faqs: next });
                   }}
@@ -1991,21 +2076,20 @@ export default function CmsEditorPage() {
                 <div key={idx} className="adm-faq-edit-row">
                   <div className="adm-faq-edit-row__head">
                     <strong>Question {idx + 1}</strong>
-                    {(draft.faqs || []).length > 1 && (
-                      <button
-                        type="button"
-                        className="adm-icon-del"
-                        onClick={() => {
-                          const next = (draft.faqs || []).filter((_, i) => i !== idx);
-                          setDraft({ ...draft, faqs: next });
-                        }}
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      className="adm-icon-del"
+                      onClick={() => {
+                        const next = (draft.faqs || []).filter((_, i) => i !== idx);
+                        setDraft({ ...draft, faqs: next });
+                      }}
+                    >
+                      <Trash2 size={14} />
+                    </button>
                   </div>
                   <div className="adm-field">
                     <input
+                      required
                       value={faq.question || ''}
                       onChange={(e) => {
                         const next = [...draft.faqs];
@@ -2017,6 +2101,7 @@ export default function CmsEditorPage() {
                   <div className="adm-field">
                     <textarea
                       rows={2}
+                      required
                       value={faq.answer || ''}
                       onChange={(e) => {
                         const next = [...draft.faqs];

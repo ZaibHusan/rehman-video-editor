@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { Check, ChevronLeft, ChevronRight, ExternalLink, Flame, Play, Share2, Trophy } from 'lucide-react';
+import SmartPreviewVideo from '../VideoPlayer/SmartPreviewVideo.jsx';
 import './ViralSection.css';
 
 // The CMS stores display labels (e.g. "920K+ Views"), not raw counts.
@@ -52,7 +53,7 @@ export default function ViralSection({ viralVideos, onOpenReelViewer, onTrack })
     if (navigator.share) {
       try {
         await navigator.share({
-          title: `${item.title} (${item.viewsLabel}) — Edited by Rehman`,
+          title: `${item.title} (${item.viewsLabel})`,
           url: item.liveUrl,
         });
         return;
@@ -108,18 +109,10 @@ export default function ViralSection({ viralVideos, onOpenReelViewer, onTrack })
                   );
                 }}
               >
-                <video
-                  src={item.video?.url}
-                  poster={item.poster?.url || '/media/hero-poster.jpg'}
-                  muted
-                  loop
-                  playsInline
-                  preload="metadata"
-                  onMouseEnter={(e) => e.currentTarget.play().catch(() => {})}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.pause();
-                    e.currentTarget.currentTime = 0;
-                  }}
+                <SmartPreviewVideo
+                  video={item.video}
+                  poster={item.poster}
+                  mode="hover-preview"
                 />
                 <div className="rehman-viral-card__badges">
                   <span className="rehman-viral-card__views">

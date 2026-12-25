@@ -1,4 +1,5 @@
 import { Play } from 'lucide-react';
+import SmartPreviewVideo from '../VideoPlayer/SmartPreviewVideo.jsx';
 import './TestimonialsSection.css';
 
 export default function TestimonialsSection({ testimonials, onOpenSplitModal, onTrack }) {
@@ -26,24 +27,18 @@ export default function TestimonialsSection({ testimonials, onOpenSplitModal, on
                   tag: item.role,
                   title: item.clientName,
                   quote: item.quote,
+                  video: item.video,
+                  poster: item.poster,
                   videoUrl: item.video?.url,
-                  posterUrl: item.poster?.url || '/media/intro-poster.jpg',
+                  posterUrl: item.poster?.url,
                 });
               }}
             >
               <div className="rehman-tcard__media">
-                <video
-                  src={item.video?.url}
-                  poster={item.poster?.url || '/media/intro-poster.jpg'}
-                  muted
-                  loop
-                  playsInline
-                  preload="metadata"
-                  onMouseEnter={(e) => e.currentTarget.play().catch(() => {})}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.pause();
-                    e.currentTarget.currentTime = 0;
-                  }}
+                <SmartPreviewVideo
+                  video={item.video}
+                  poster={item.poster}
+                  mode="hover-preview"
                 />
                 <div className="rehman-tcard__scrim" />
 

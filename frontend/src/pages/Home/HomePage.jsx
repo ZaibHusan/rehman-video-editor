@@ -16,6 +16,8 @@ import ViralSection from '../../components/ViralSection/ViralSection.jsx';
 import WorkSection from '../../components/WorkSection/WorkSection.jsx';
 import { useAnalytics } from '../../hooks/useAnalytics.js';
 import { usePortfolio } from '../../hooks/usePortfolio.js';
+import PageRouteSkeleton from '../../components/Skeleton/PageRouteSkeleton.jsx';
+import { cleanPhoneDigits } from '../../utils/whatsapp.js';
 import './HomePage.css';
 
 export default function HomePage() {
@@ -24,6 +26,9 @@ export default function HomePage() {
     reels,
     viralVideos,
     testimonials,
+    hasFetched,
+    error,
+    refetch,
     selectedNiche,
     selectNiche,
   } = usePortfolio();
@@ -42,76 +47,124 @@ export default function HomePage() {
     });
   };
 
-  const brand = siteContent?.brand || {};
+  if (error) {
+    return (
+      <main className="rehman-page portfolio-status" role="alert">
+        <p>{error}</p>
+        <button className="btn-primary" onClick={refetch}>Try again</button>
+      </main>
+    );
+  }
+  if (!hasFetched) return <PageRouteSkeleton />;
+
+  const { hero, about, services, planBuilder } = siteContent ?? {};
+  const brand = siteContent?.brand ?? {};
+  const faqs = siteContent?.faqs ?? [];
+  const hasPhone = Boolean(cleanPhoneDigits(brand.whatsappNumber));
+  const sections = {
+    home: true,
+    about: Boolean(about?.heading || about?.bio || about?.introVideoUrl || about?.stats?.some((s) => s.value)),
+    services: Boolean(services?.items?.some((item) => item.title)),
+    work: reels.length > 0,
+    testimonials: testimonials.length > 0,
+    faq: faqs.some((item) => item?.question && item?.answer),
+    plan: hasPhone && Boolean(planBuilder?.niches?.length && planBuilder?.platforms?.length),
+    contact: hasPhone || Boolean(brand.email),
+  };
+  const hasHero = Boolean(hero?.eyebrow || hero?.brandHeadlineBefore || hero?.brandHeadlineHighlight ||
+    hero?.brandHeadlineAfter || hero?.brandSubheadline || hero?.gestureServices?.some(Boolean) ||
+    hero?.facts?.some((fact) => fact.value) || reels.some((reel) => reel.featuredInHero));
+
+  const hasContent = hasHero || sections.about || sections.services || sections.work ||
+    sections.testimonials || sections.faq || sections.contact || viralVideos.length ||
+    brand.name || siteContent?.clientLogos?.length || siteContent?.marqueeItems?.length ||
+    siteContent?.processSteps?.length;
+
+  if (!hasContent) {
+    return <main className="rehman-page portfolio-status">Portfolio coming soon.</main>;
+  }
 
   return (
-    <div className="rehman-page">
-      <SeoHead
-        title={`${brand.name || 'Rehman'} · Short-Form Video Editor`}
-        description="Rehman edits Instagram Reels, TikToks and YouTube Shorts for brands, creators and agencies."
-      />
-
-      <Navbar brand={brand} onTrack={trackEvent} />
+    <div className="rehman-page" id="home">
+      <SeoHead brand={brand} hero={hero} />
+      <Navbar brand={brand} sections={sections} onTrack={trackEvent} />
 
       <main>
-        <HeroSection
-          brand={brand}
-          reels={reels}
-          onOpenReelViewer={openReelViewer}
-          hero={siteContent?.hero}
-          onTrack={trackEvent}
-        />
+        {hasHero && (
+          <HeroSection
+            brand={brand}
+            reels={reels}
+            onOpenReelViewer={openReelViewer}
+            hero={hero}
+            hasPlan={sections.plan}
+            onTrack={trackEvent}
+          />
+        )}
 
         <MarqueeLogos
           marqueeItems={siteContent?.marqueeItems}
           clientLogos={siteContent?.clientLogos}
         />
 
-        <AboutSection
-          brand={brand}
-          about={siteContent?.about}
-          onOpenIntroModal={(data) => setSplitModalData(data)}
-          onTrack={trackEvent}
-        />
+        {sections.about && (
+          <AboutSection
+            brand={brand}
+            about={about}
+            hasWork={sections.work}
+            onOpenIntroModal={(data) => setSplitModalData(data)}
+            onTrack={trackEvent}
+          />
+        )}
 
-        <ServicesSection
-          brand={brand}
-          services={siteContent?.services}
-          onTrack={trackEvent}
-        />
+        {sections.services && (
+          <ServicesSection
+            brand={brand}
+            services={services}
+            onTrack={trackEvent}
+          />
+        )}
 
-        <WorkSection
-          brand={brand}
-          reels={reels}
-          selectedNiche={selectedNiche}
-          onSelectNiche={selectNiche}
-          onOpenReelViewer={openReelViewer}
-          onTrack={trackEvent}
-        />
+        {sections.work && (
+          <WorkSection
+            brand={brand}
+            reels={reels}
+            selectedNiche={selectedNiche}
+            onSelectNiche={selectNiche}
+            onOpenReelViewer={openReelViewer}
+            onTrack={trackEvent}
+          />
+        )}
 
-        <ViralSection
-          viralVideos={viralVideos}
-          onOpenReelViewer={openReelViewer}
-          onTrack={trackEvent}
-        />
+        {viralVideos.length > 0 && (
+          <ViralSection
+            viralVideos={viralVideos}
+            onOpenReelViewer={openReelViewer}
+            onTrack={trackEvent}
+          />
+        )}
 
-        <TestimonialsSection
-          testimonials={testimonials}
-          onOpenSplitModal={(data) => setSplitModalData(data)}
-          onTrack={trackEvent}
-        />
+        {sections.testimonials && (
+          <TestimonialsSection
+            testimonials={testimonials}
+            onOpenSplitModal={(data) => setSplitModalData(data)}
+            onTrack={trackEvent}
+          />
+        )}
 
         <ProcessSection processSteps={siteContent?.processSteps} onTrack={trackEvent} />
 
-        <PlanBuilder
-          brand={brand}
-          planBuilder={siteContent?.planBuilder}
-          onTrack={trackEvent}
-        />
+        {sections.plan && (
+          <PlanBuilder
+            brand={brand}
+            planBuilder={planBuilder}
+            onTrack={trackEvent}
+          />
+        )}
 
         <FaqContactFooter
           brand={brand}
-          faqs={siteContent?.faqs}
+          faqs={faqs}
+          hasPlan={sections.plan}
           onTrack={trackEvent}
         />
       </main>
@@ -119,6 +172,7 @@ export default function HomePage() {
       <FloatingWidgets
         brand={brand}
         whatsappBot={siteContent?.whatsappBot}
+        hasPhone={hasPhone}
         onTrack={trackEvent}
       />
 

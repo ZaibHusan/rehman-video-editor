@@ -1,15 +1,21 @@
-export function cleanPhoneDigits(phone = '923315680061') {
+export function cleanPhoneDigits(phone = '') {
   const digits = String(phone).replace(/\D/g, '');
   if (digits.startsWith('03') && digits.length === 11) {
     return `92${digits.slice(1)}`;
   }
-  return digits || '923315680061';
+  return digits;
 }
 
 export function buildWhatsAppUrl(phone, message = '') {
   const clean = cleanPhoneDigits(phone);
+  if (!clean) return undefined;
   const textParam = message ? `?text=${encodeURIComponent(message)}` : '';
   return `https://wa.me/${clean}${textParam}`;
+}
+
+export function greeting(brand) {
+  const name = brand?.shortName || brand?.name;
+  return name ? `Hi ${name}!` : 'Hi!';
 }
 
 export function getVisitorSessionId() {

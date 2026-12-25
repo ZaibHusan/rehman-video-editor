@@ -102,7 +102,8 @@
 .rehman-hero__facts {
   grid-column: 1;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 20px;
   padding-top: 24px;
   border-top: 1px solid var(--line-subtle);
@@ -241,4 +242,9 @@
     padding-inline: 1.8cqw;
     text-wrap: balance;
   }
+}
+
+.rehman-hero__right:empty { display: none; }
+.rehman-hero__grid:has(.rehman-hero__right:empty) {
+  grid-template-columns: minmax(0, 1fr);
 }

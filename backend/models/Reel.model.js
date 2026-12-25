@@ -4,15 +4,15 @@ const reelSchema = new mongoose.Schema(
   {
     title: { type: String, required: true, trim: true },
     niche: { type: String, required: true, trim: true, index: true },
-    clientHandle: { type: String, default: '@hrehman_edits', trim: true },
+    clientHandle: { type: String, default: '', trim: true },
     captionHook: { type: String, default: '', trim: true },
     video: {
       url: { type: String, required: true },
-      publicId: { type: String, default: 'seed-video' },
+      publicId: { type: String, default: '' },
     },
     poster: {
-      url: { type: String, default: '/media/hero-poster.jpg' },
-      publicId: { type: String, default: 'seed-poster' },
+      url: { type: String, default: '' },
+      publicId: { type: String, default: '' },
     },
     featuredInHero: { type: Boolean, default: false, index: true },
     order: { type: Number, default: 0 },

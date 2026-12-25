@@ -1,9 +1,12 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { MessageCircle, X } from 'lucide-react';
-import { buildWhatsAppUrl } from '../../utils/whatsapp.js';
+import { greeting, buildWhatsAppUrl } from '../../utils/whatsapp.js';
+import AdaptiveVideoPlayer from '../VideoPlayer/AdaptiveVideoPlayer.jsx';
 import './Modals.css';
 
 export default function SplitVideoModal({ modalData, brand, onClose, onTrack }) {
+  const [muted, setMuted] = useState(false);
+
   useEffect(() => {
     if (!modalData) return undefined;
     const onKey = (e) => {
@@ -21,8 +24,10 @@ export default function SplitVideoModal({ modalData, brand, onClose, onTrack }) 
 
   const waUrl = buildWhatsAppUrl(
     brand?.whatsappNumber,
-    `Hi Rehman! I watched "${modalData.title}" and would like to discuss a project.`
+    `${greeting(brand)} I watched "${modalData.title}" and would like to discuss a project.`
   );
+
+  const playerKey = modalData.video?.url || modalData.videoUrl || modalData.title;
 
   return (
     <div className="rehman-modal-backdrop" onClick={onClose} role="dialog" aria-modal="true">
@@ -36,17 +41,18 @@ export default function SplitVideoModal({ modalData, brand, onClose, onTrack }) 
           <X size={20} />
         </button>
 
-        {/* Left Smartphone Bezel Video */}
+        {/* Left Smartphone Bezel Adaptive HLS Player */}
         <div className="rehman-split-modal__phone-col">
           <div className="rehman-split-modal__phone">
-            <video
-              src={modalData.videoUrl}
-              poster={modalData.posterUrl}
-              preload="auto"
-              controls
-              autoPlay
+            <AdaptiveVideoPlayer
+              key={playerKey}
+              video={modalData.video || modalData.videoUrl}
+              poster={modalData.poster || modalData.posterUrl}
+              variant="modal"
+              active
+              muted={muted}
+              onMutedChange={setMuted}
               loop
-              playsInline
             />
           </div>
         </div>
@@ -54,7 +60,10 @@ export default function SplitVideoModal({ modalData, brand, onClose, onTrack }) 
         {/* Right Info Panel */}
         <div className="rehman-split-modal__info-col">
           {modalData.tag && <span className="rehman-split-modal__tag">{modalData.tag}</span>}
-          <h3 className="rehman-split-modal__title" data-intro={modalData.tag === 'Intro' || undefined}>
+          <h3
+            className="rehman-split-modal__title"
+            data-intro={modalData.tag === 'Intro' || undefined}
+          >
             {modalData.title}
           </h3>
           {modalData.subtitle && (
@@ -62,20 +71,22 @@ export default function SplitVideoModal({ modalData, brand, onClose, onTrack }) 
           )}
           {modalData.quote && <p className="rehman-split-modal__quote">{modalData.quote}</p>}
 
-          <div className="rehman-split-modal__cta">
-            <a
-              href={waUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-whatsapp"
-              onClick={() =>
-                onTrack?.('contact_whatsapp', `Modal WhatsApp: ${modalData.title}`)
-              }
-            >
-              <MessageCircle size={17} />
-              <span>Start a project on WhatsApp</span>
-            </a>
-          </div>
+          {waUrl && (
+            <div className="rehman-split-modal__cta">
+              <a
+                href={waUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-whatsapp"
+                onClick={() =>
+                  onTrack?.('contact_whatsapp', `Modal WhatsApp: ${modalData.title}`)
+                }
+              >
+                <MessageCircle size={17} />
+                <span>Start a project on WhatsApp</span>
+              </a>
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -1,9 +1,9 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { getPublicPortfolioApi } from '../api/portfolioApi.js';
 import {
   setError,
-  setLoading,
+  startLoading,
   setPortfolioBundle,
   setSelectedNiche,
 } from '../redux/portfolioSlice.js';
@@ -12,31 +12,27 @@ export function usePortfolio() {
   const dispatch = useDispatch();
   const state = useSelector((s) => s.portfolio);
 
-  const fetchPortfolio = async () => {
+  const fetchPortfolio = useCallback(async (signal) => {
+    dispatch(startLoading());
     try {
-      dispatch(setLoading(true));
-      dispatch(setError(null));
-      const res = await getPublicPortfolioApi();
-      if (res.data?.data) {
-        dispatch(setPortfolioBundle(res.data.data));
-      }
-    } catch (err) {
-      // Keep default seeded state seamlessly if backend is unreachable
-      dispatch(setError(err.response?.data?.message || null));
-      dispatch(setLoading(false));
+      const res = await getPublicPortfolioApi(signal);
+      const data = res.data?.data;
+      if (!data || typeof data !== 'object') throw new Error('Invalid portfolio response');
+      if (!signal?.aborted) dispatch(setPortfolioBundle(data));
+    } catch {
+      if (!signal?.aborted) dispatch(setError('The portfolio could not load. Please try again.'));
     }
-  };
+  }, [dispatch]);
 
   useEffect(() => {
-    if (!state.hasFetched && !state.loading) {
-      fetchPortfolio();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.hasFetched]);
+    const controller = new AbortController();
+    fetchPortfolio(controller.signal);
+    return () => controller.abort();
+  }, [fetchPortfolio]);
 
   return {
     ...state,
-    refetch: fetchPortfolio,
+    refetch: () => fetchPortfolio(),
     selectNiche: (niche) => dispatch(setSelectedNiche(niche)),
   };
 }
