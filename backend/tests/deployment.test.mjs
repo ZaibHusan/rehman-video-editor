@@ -129,32 +129,12 @@ test('hosted Express app reuses cold-start DB connection, recovers after failure
   });
 });
 
-test('dashboard vercel.ts builds same-origin /api proxy rewrites with or without /api suffix', async () => {
-  const vercelTsUrl = new URL('../../dashboord/vercel.ts', import.meta.url).href;
-  for (const backendInput of [
-    'https://rehman-backend.vercel.app',
-    'https://rehman-backend.vercel.app/',
-    'https://rehman-backend.vercel.app/api',
-    'https://rehman-backend.vercel.app/api/',
-  ]) {
-    const { stdout } = await execFileAsync(
-      process.execPath,
-      [
-        '--input-type=module',
-        '-e',
-        `const { config } = await import(${JSON.stringify(vercelTsUrl)}); console.log(JSON.stringify(config));`,
-      ],
-      {
-        env: {
-          ...process.env,
-          VITE_BACKEND_URL: backendInput,
-          VITE_PUBLIC_SITE_URL: 'https://rehman-portfolio.vercel.app/',
-        },
-      }
-    );
-    const parsed = JSON.parse(stdout.trim());
-    assert.equal(parsed.rewrites[0].source, '/api/:path*');
-    assert.equal(parsed.rewrites[0].destination, 'https://rehman-backend.vercel.app/api/:path*');
-    assert.equal(parsed.rewrites[1].destination, '/index.html');
-  }
+test('dashboard vercel.json defines static same-origin /api proxy rewrite for Vercel importer', async () => {
+  const fs = await import('node:fs/promises');
+  const raw = await fs.readFile(new URL('../../dashboord/vercel.json', import.meta.url), 'utf8');
+  const parsed = JSON.parse(raw);
+  assert.equal(parsed.framework, 'vite');
+  assert.equal(parsed.rewrites[0].source, '/api/:path*');
+  assert.match(parsed.rewrites[0].destination, /^https:\/\/[a-z0-9.-]+\/api\/:path\*$/i);
+  assert.equal(parsed.rewrites[1].destination, '/index.html');
 });
