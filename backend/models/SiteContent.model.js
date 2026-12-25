@@ -40,7 +40,7 @@ const siteContentSchema = new mongoose.Schema(
         default:
           'I edit raw footage into Reels, TikToks and YouTube Shorts with animated captions, motion graphics and sound design.',
       },
-      primaryCtaText: { type: String, default: 'See the work ↓' },
+      primaryCtaText: { type: String, default: 'See the work' },
       secondaryCtaBrandText: { type: String, default: 'Build your monthly plan' },
       bgVideoUrl: { type: String, default: '' },
       bgVideoPublicId: { type: String, default: '' },
@@ -58,7 +58,6 @@ const siteContentSchema = new mongoose.Schema(
           },
         ],
         default: [
-          { value: '', label: 'in video editing and motion graphics' },
           { value: '9:16', label: 'vertical video for each platform' },
           { value: 'Review', label: 'every video checked before delivery' },
         ],
@@ -227,30 +226,6 @@ const siteContentSchema = new mongoose.Schema(
         },
       ],
     },
-    agencies: {
-      eyebrow: { type: String, default: 'WHITE-LABEL FOR AGENCIES' },
-      heading: { type: String, default: 'Offer more videos without hiring editors.' },
-      description: {
-        type: String,
-        default:
-          'I edit videos under your agency’s name, follow your briefs and meet your delivery schedule.',
-      },
-      ctaText: { type: String, default: 'Build an agency plan →' },
-      perks: {
-        type: [
-          {
-            number: String,
-            text: String,
-          },
-        ],
-        default: [
-          { number: '01', text: 'Files, captions and covers without my branding.' },
-          { number: '02', text: 'I work in Drive, Slack, Frame.io, Notion or WhatsApp.' },
-          { number: '03', text: 'Monthly editing for multiple clients.' },
-          { number: '04', text: 'Client details stay private. An NDA is available on request.' },
-        ],
-      },
-    },
     planBuilder: {
       eyebrow: { type: String, default: 'BUILD A PLAN' },
       headingBefore: { type: String, default: 'Plan your ' },
@@ -260,49 +235,25 @@ const siteContentSchema = new mongoose.Schema(
         default:
           'Choose how many reels you need, your industry and where you’ll post. Then review your WhatsApp message.',
       },
-      basePricePerReelUsd: { type: Number, default: 25 },
       niches: {
         type: [
           {
             name: String,
-            ratePerReelUsd: Number,
           },
         ],
         default: [
-          { name: 'Real Estate', ratePerReelUsd: 30 },
-          { name: 'Talking Head', ratePerReelUsd: 25 },
-          { name: 'Automotive', ratePerReelUsd: 30 },
-          { name: 'Dental & Clinics', ratePerReelUsd: 28 },
-          { name: 'DTC & E-commerce', ratePerReelUsd: 32 },
-          { name: 'Restaurants', ratePerReelUsd: 25 },
-          { name: 'Others', ratePerReelUsd: 25 },
+          { name: 'Real Estate' },
+          { name: 'Talking Head' },
+          { name: 'Automotive' },
+          { name: 'Dental & Clinics' },
+          { name: 'DTC & E-commerce' },
+          { name: 'Restaurants' },
+          { name: 'Others' },
         ],
       },
       platforms: {
         type: [String],
         default: ['Instagram', 'TikTok', 'YouTube Shorts', 'Facebook'],
-      },
-      budgets: {
-        type: [String],
-        default: ['Under $300', '$300–$600', '$600–$1,200', '$1,200–$2,500', '$2,500+', 'Not sure yet'],
-      },
-      addons: {
-        type: [
-          {
-            id: String,
-            label: String,
-            priceUsd: Number,
-            defaultChecked: Boolean,
-          },
-        ],
-        default: [
-          { id: 'hooks', label: 'Opening lines and scripts', priceUsd: 40, defaultChecked: true },
-          { id: 'motion', label: 'Motion graphics', priceUsd: 60, defaultChecked: true },
-          { id: 'covers', label: 'Custom cover frames', priceUsd: 30, defaultChecked: false },
-          { id: 'captions', label: 'Captions and hashtags', priceUsd: 25, defaultChecked: false },
-          { id: 'whitelabel', label: 'White-label delivery', priceUsd: 0, defaultChecked: false },
-          { id: 'rush', label: 'Rush delivery in 24–48 hours', priceUsd: 75, defaultChecked: false },
-        ],
       },
     },
     faqs: {

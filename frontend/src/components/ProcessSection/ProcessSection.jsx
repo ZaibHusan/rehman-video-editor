@@ -3,7 +3,9 @@ import { Check, ChevronLeft, ChevronRight } from 'lucide-react';
 import './ProcessSection.css';
 
 export default function ProcessSection({ processSteps, onTrack }) {
-  const steps = Array.isArray(processSteps) && processSteps.length > 0 ? processSteps : [];
+  const steps = Array.isArray(processSteps)
+    ? processSteps.filter((step) => step?.title?.trim())
+    : [];
   const [activeIdx, setActiveIdx] = useState(0);
   const tabsRef = useRef(null);
   const tabItemRefs = useRef([]);

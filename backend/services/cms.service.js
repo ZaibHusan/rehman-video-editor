@@ -291,7 +291,6 @@ export async function updateSiteContentService(payload) {
     'about',
     'services',
     'processSteps',
-    'agencies',
     'planBuilder',
     'faqs',
     'whatsappBot',

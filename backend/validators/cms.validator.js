@@ -31,7 +31,6 @@ export const siteContentUpdateSchema = z
     about: z.record(z.any()).optional(),
     services: z.record(z.any()).optional(),
     processSteps: z.array(z.record(z.any())).optional(),
-    agencies: z.record(z.any()).optional(),
     planBuilder: z.record(z.any()).optional(),
     faqs: z
       .array(

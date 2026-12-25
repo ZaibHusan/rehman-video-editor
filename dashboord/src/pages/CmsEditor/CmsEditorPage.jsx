@@ -28,16 +28,6 @@ const TABS = [
   { id: 'reviews', label: 'Reviews, Steps & FAQs' },
 ];
 
-const DEFAULT_INDUSTRIES = [
-  'Real Estate',
-  'Talking Head',
-  'Automotive',
-  'Dental & Clinics',
-  'DTC & E-commerce',
-  'Restaurants',
-  'Others',
-];
-
 function formatFileSize(file) {
   if (!file?.size) return '';
   const mb = file.size / (1024 * 1024);
@@ -234,6 +224,7 @@ export default function CmsEditorPage() {
   const [tab, setTab] = useState('hero');
   const [editedContent, setEditedContent] = useState(null);
   const [newIndustryInput, setNewIndustryInput] = useState('');
+  const [newPlatformInput, setNewPlatformInput] = useState('');
   const [newTickerInput, setNewTickerInput] = useState('');
 
   const draft = editedContent || siteContent;
@@ -244,9 +235,8 @@ export default function CmsEditorPage() {
     const fromPlan = (draft?.planBuilder?.niches || [])
       .map((n) => (typeof n === 'string' ? n : n?.name))
       .filter(Boolean);
-    const base = fromPlan.length > 0 ? fromPlan : DEFAULT_INDUSTRIES;
     const fromReels = (reels || []).map((r) => r?.niche).filter(Boolean);
-    return Array.from(new Set([...base, ...fromReels]));
+    return Array.from(new Set([...fromPlan, ...fromReels]));
   }, [draft?.planBuilder?.niches, reels]);
 
   const [reelForm, setReelForm] = useState({
@@ -315,12 +305,12 @@ export default function CmsEditorPage() {
   const selectedReelNiche =
     reelForm.niche && fixedIndustries.includes(reelForm.niche)
       ? reelForm.niche
-      : fixedIndustries[0] || 'Real Estate';
+      : fixedIndustries[0] || '';
 
   const selectedViralNiche =
     viralForm.niche && fixedIndustries.includes(viralForm.niche)
       ? viralForm.niche
-      : fixedIndustries[0] || 'Real Estate';
+      : fixedIndustries[0] || '';
 
   // Direct Chunked Upload + Immediate Auto-Save to Website (supports Pause/Resume seamlessly!)
   const handleDirectUploadAndSave = async (
@@ -353,11 +343,10 @@ export default function CmsEditorPage() {
       setNewIndustryInput('');
       return;
     }
-    const currentNiches =
-      Array.isArray(draft.planBuilder?.niches) && draft.planBuilder.niches.length > 0
-        ? draft.planBuilder.niches
-        : DEFAULT_INDUSTRIES.map((name) => ({ name, ratePerReelUsd: 25 }));
-    const nextNiches = [...currentNiches, { name: clean, ratePerReelUsd: 25 }];
+    const currentNiches = Array.isArray(draft.planBuilder?.niches)
+      ? draft.planBuilder.niches.map((n) => ({ name: typeof n === 'string' ? n : n?.name })).filter((n) => n.name)
+      : [];
+    const nextNiches = [...currentNiches, { name: clean }];
     const nextDraft = {
       ...draft,
       planBuilder: { ...draft.planBuilder, niches: nextNiches },
@@ -370,14 +359,10 @@ export default function CmsEditorPage() {
   };
 
   const handleRemoveIndustry = async (nameToRemove) => {
-    if (fixedIndustries.length <= 1) return;
-    const currentNiches =
-      Array.isArray(draft.planBuilder?.niches) && draft.planBuilder.niches.length > 0
-        ? draft.planBuilder.niches
-        : DEFAULT_INDUSTRIES.map((name) => ({ name, ratePerReelUsd: 25 }));
-    const nextNiches = currentNiches.filter(
-      (n) => (typeof n === 'string' ? n : n?.name) !== nameToRemove
-    );
+    const currentNiches = Array.isArray(draft.planBuilder?.niches)
+      ? draft.planBuilder.niches.map((n) => ({ name: typeof n === 'string' ? n : n?.name })).filter((n) => n.name)
+      : [];
+    const nextNiches = currentNiches.filter((n) => n.name !== nameToRemove);
     const nextDraft = {
       ...draft,
       planBuilder: { ...draft.planBuilder, niches: nextNiches },
@@ -404,6 +389,7 @@ export default function CmsEditorPage() {
       brand: draft.brand,
       about: draft.about,
       services: draft.services,
+      planBuilder: draft.planBuilder,
     });
     if (ok) setEditedContent(null);
   };
@@ -422,7 +408,7 @@ export default function CmsEditorPage() {
     setReelForm({
       id: null,
       title: '',
-      niche: fixedIndustries[0] || 'Real Estate',
+      niche: fixedIndustries[0] || '',
       captionHook: '',
       featuredInHero: false,
       videoFile: null,
@@ -434,6 +420,10 @@ export default function CmsEditorPage() {
 
   const submitReel = async (e) => {
     e.preventDefault();
+    if (!selectedReelNiche) {
+      notify('Add at least one industry category above first.', 'error');
+      return;
+    }
     if (!reelForm.id && !reelForm.videoFile) {
       notify('Please choose an HD video file first.', 'error');
       return;
@@ -452,7 +442,7 @@ export default function CmsEditorPage() {
       id: null,
       title: '',
       clientName: '',
-      niche: fixedIndustries[0] || 'Real Estate',
+      niche: fixedIndustries[0] || '',
       platform: 'Instagram',
       viewsLabel: '',
       metricNote: '',
@@ -806,6 +796,36 @@ export default function CmsEditorPage() {
               />
             </div>
 
+            <div className="adm-grid-2">
+              <div className="adm-field">
+                <label>Primary Button Text (shown when portfolio reels exist)</label>
+                <input
+                  value={(draft.hero?.primaryCtaText || '').replace(/\s*↓\s*$/, '')}
+                  onChange={(e) =>
+                    setDraft({
+                      ...draft,
+                      hero: {
+                        ...draft.hero,
+                        primaryCtaText: e.target.value.replace(/\s*↓\s*$/, ''),
+                      },
+                    })
+                  }
+                />
+              </div>
+              <div className="adm-field">
+                <label>Secondary Button Text</label>
+                <input
+                  value={draft.hero?.secondaryCtaBrandText || ''}
+                  onChange={(e) =>
+                    setDraft({
+                      ...draft,
+                      hero: { ...draft.hero, secondaryCtaBrandText: e.target.value },
+                    })
+                  }
+                />
+              </div>
+            </div>
+
             <div className="adm-subpanel">
               <h3>3 Floating Avatar Tags (shown one by one beside your avatar)</h3>
               <div className="adm-grid-3">
@@ -836,52 +856,77 @@ export default function CmsEditorPage() {
               </div>
             </div>
 
-            {Array.isArray(draft.hero?.facts) && draft.hero.facts.length > 0 && (
-              <div className="adm-subpanel">
-                <h3>3 Hero Highlight Facts</h3>
-                {draft.hasPresetFact && (
-                  <label className="adm-checkbox-row">
-                    <input
-                      type="checkbox"
-                      checked={Boolean(draft.hero.factsReviewed)}
-                      onChange={(e) => setDraft({
-                        ...draft,
-                        hero: { ...draft.hero, factsReviewed: e.target.checked },
-                      })}
-                    />
-                    <span>Publish the original experience figure. I’ve checked it.</span>
-                  </label>
-                )}
-                <div className="adm-grid-3">
-                  {draft.hero.facts.map((fact, idx) => (
-                    <div key={idx} className="adm-fact-pair">
-                      <div className="adm-field">
-                        <label>Fact {idx + 1} Value</label>
-                        <input
-                          value={fact.value || ''}
-                          onChange={(e) => {
-                            const next = [...draft.hero.facts];
-                            next[idx] = { ...next[idx], value: e.target.value };
-                            setDraft({ ...draft, hero: { ...draft.hero, facts: next } });
-                          }}
-                        />
-                      </div>
-                      <div className="adm-field">
-                        <label>Fact {idx + 1} Text</label>
-                        <input
-                          value={fact.label || ''}
-                          onChange={(e) => {
-                            const next = [...draft.hero.facts];
-                            next[idx] = { ...next[idx], label: e.target.value };
-                            setDraft({ ...draft, hero: { ...draft.hero, facts: next } });
-                          }}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
+            <div className="adm-subpanel">
+              <div className="adm-block-head">
+                <h3>Hero Highlight Facts</h3>
+                <button
+                  type="button"
+                  className="adm-btn adm-btn--navy"
+                  onClick={() => {
+                    const next = [...(draft.hero?.facts || []), { value: '', label: '' }];
+                    setDraft({ ...draft, hero: { ...draft.hero, facts: next } });
+                  }}
+                >
+                  <Plus size={14} />
+                  <span>Add Fact</span>
+                </button>
               </div>
-            )}
+              {draft.hasPresetFact && (
+                <label className="adm-checkbox-row">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(draft.hero?.factsReviewed)}
+                    onChange={(e) => setDraft({
+                      ...draft,
+                      hero: { ...draft.hero, factsReviewed: e.target.checked },
+                    })}
+                  />
+                  <span>Publish the original experience figure. I’ve checked it.</span>
+                </label>
+              )}
+              <div className="adm-grid-3">
+                {(draft.hero?.facts || []).map((fact, idx) => (
+                  <div key={idx} className="adm-fact-pair">
+                    <div className="adm-service-edit-card__top">
+                      <span className="adm-pill">Fact {idx + 1}</span>
+                      <button
+                        type="button"
+                        className="adm-icon-del"
+                        title="Remove fact"
+                        onClick={() => {
+                          const next = (draft.hero?.facts || []).filter((_, i) => i !== idx);
+                          setDraft({ ...draft, hero: { ...draft.hero, facts: next } });
+                        }}
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                    <div className="adm-field">
+                      <label>Value</label>
+                      <input
+                        value={fact.value || ''}
+                        onChange={(e) => {
+                          const next = [...(draft.hero?.facts || [])];
+                          next[idx] = { ...next[idx], value: e.target.value };
+                          setDraft({ ...draft, hero: { ...draft.hero, facts: next } });
+                        }}
+                      />
+                    </div>
+                    <div className="adm-field">
+                      <label>Text</label>
+                      <input
+                        value={fact.label || ''}
+                        onChange={(e) => {
+                          const next = [...(draft.hero?.facts || [])];
+                          next[idx] = { ...next[idx], label: e.target.value };
+                          setDraft({ ...draft, hero: { ...draft.hero, facts: next } });
+                        }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
 
             <div className="adm-subpanel">
               <h3>Scrolling Strip Below Hero</h3>
@@ -1180,7 +1225,20 @@ export default function CmsEditorPage() {
             </div>
 
             <div className="adm-subpanel">
-              <h3>4 Key Experience Stats</h3>
+              <div className="adm-block-head">
+                <h3>Key Experience Stats (only stats with numbers appear on website)</h3>
+                <button
+                  type="button"
+                  className="adm-btn adm-btn--navy"
+                  onClick={() => {
+                    const next = [...(draft.about?.stats || []), { value: '', label: '' }];
+                    setDraft({ ...draft, about: { ...draft.about, stats: next } });
+                  }}
+                >
+                  <Plus size={14} />
+                  <span>Add Stat</span>
+                </button>
+              </div>
               {draft.hasPresetStats && (
                 <label className="adm-checkbox-row">
                   <input
@@ -1197,8 +1255,22 @@ export default function CmsEditorPage() {
               <div className="adm-grid-2">
                 {(draft.about?.stats || []).map((st, idx) => (
                   <div key={idx} className="adm-fact-pair">
+                    <div className="adm-service-edit-card__top">
+                      <span className="adm-pill">Stat {idx + 1}</span>
+                      <button
+                        type="button"
+                        className="adm-icon-del"
+                        title="Remove stat"
+                        onClick={() => {
+                          const next = (draft.about?.stats || []).filter((_, i) => i !== idx);
+                          setDraft({ ...draft, about: { ...draft.about, stats: next } });
+                        }}
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
                     <div className="adm-field">
-                      <label>Stat {idx + 1} Number</label>
+                      <label>Number</label>
                       <input
                         value={st.value || ''}
                         onChange={(e) => {
@@ -1209,7 +1281,7 @@ export default function CmsEditorPage() {
                       />
                     </div>
                     <div className="adm-field">
-                      <label>Stat {idx + 1} Label</label>
+                      <label>Label</label>
                       <input
                         value={st.label || ''}
                         onChange={(e) => {
@@ -1255,7 +1327,7 @@ export default function CmsEditorPage() {
               <div className="adm-field">
                 <label>Section Heading Start</label>
                 <input
-                  value={draft.services?.headingBefore ?? 'What I '}
+                  value={draft.services?.headingBefore || ''}
                   onChange={(e) =>
                     setDraft({
                       ...draft,
@@ -1267,7 +1339,7 @@ export default function CmsEditorPage() {
               <div className="adm-field">
                 <label>Red Highlighted Words</label>
                 <input
-                  value={draft.services?.headingHighlight ?? 'craft for you.'}
+                  value={draft.services?.headingHighlight || ''}
                   onChange={(e) =>
                     setDraft({
                       ...draft,
@@ -1332,11 +1404,122 @@ export default function CmsEditorPage() {
                 </div>
               ))}
             </div>
+          </div>
+
+          <div className="adm-card adm-cms__form-block">
+            <h2>3. Monthly Plan Builder Section</h2>
+            <div className="adm-grid-2">
+              <div className="adm-field">
+                <label>Heading Start</label>
+                <input
+                  value={draft.planBuilder?.headingBefore || ''}
+                  onChange={(e) =>
+                    setDraft({
+                      ...draft,
+                      planBuilder: { ...draft.planBuilder, headingBefore: e.target.value },
+                    })
+                  }
+                />
+              </div>
+              <div className="adm-field">
+                <label>Highlighted Words</label>
+                <input
+                  value={draft.planBuilder?.headingHighlight || ''}
+                  onChange={(e) =>
+                    setDraft({
+                      ...draft,
+                      planBuilder: { ...draft.planBuilder, headingHighlight: e.target.value },
+                    })
+                  }
+                />
+              </div>
+            </div>
+
+            <div className="adm-field">
+              <label>Plan Builder Description</label>
+              <textarea
+                rows={2}
+                value={draft.planBuilder?.subtext || ''}
+                onChange={(e) =>
+                  setDraft({
+                    ...draft,
+                    planBuilder: { ...draft.planBuilder, subtext: e.target.value },
+                  })
+                }
+              />
+            </div>
+
+            <div className="adm-subpanel">
+              <h3>Platforms Shown in Plan Builder</h3>
+              <div className="adm-chip-list">
+                {(draft.planBuilder?.platforms || []).map((plat, idx) => (
+                  <span key={idx} className="adm-manage-chip">
+                    {plat}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const next = (draft.planBuilder?.platforms || []).filter((_, i) => i !== idx);
+                        setDraft({
+                          ...draft,
+                          planBuilder: { ...draft.planBuilder, platforms: next },
+                        });
+                      }}
+                      aria-label={`Remove ${plat}`}
+                    >
+                      <X size={12} />
+                    </button>
+                  </span>
+                ))}
+              </div>
+              <div className="adm-inline-add">
+                <input
+                  value={newPlatformInput}
+                  onChange={(e) => setNewPlatformInput(e.target.value)}
+                  placeholder="Add a platform (e.g. LinkedIn)..."
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      const clean = newPlatformInput.trim();
+                      if (clean) {
+                        const cur = draft.planBuilder?.platforms || [];
+                        if (!cur.some((p) => p.toLowerCase() === clean.toLowerCase())) {
+                          setDraft({
+                            ...draft,
+                            planBuilder: { ...draft.planBuilder, platforms: [...cur, clean] },
+                          });
+                        }
+                        setNewPlatformInput('');
+                      }
+                    }
+                  }}
+                />
+                <button
+                  type="button"
+                  className="adm-btn adm-btn--navy"
+                  onClick={() => {
+                    const clean = newPlatformInput.trim();
+                    if (clean) {
+                      const cur = draft.planBuilder?.platforms || [];
+                      if (!cur.some((p) => p.toLowerCase() === clean.toLowerCase())) {
+                        setDraft({
+                          ...draft,
+                          planBuilder: { ...draft.planBuilder, platforms: [...cur, clean] },
+                        });
+                      }
+                      setNewPlatformInput('');
+                    }
+                  }}
+                >
+                  <Plus size={14} />
+                  <span>Add Platform</span>
+                </button>
+              </div>
+            </div>
 
             <div>
               <button type="submit" className="adm-btn adm-btn--primary" disabled={saving || isAnyUploading}>
                 <Save size={15} />
-                <span>{saving ? 'Saving...' : 'Save About & Services Text'}</span>
+                <span>{saving ? 'Saving...' : 'Save About, Services & Plan Builder'}</span>
               </button>
             </div>
           </div>
@@ -1358,15 +1541,13 @@ export default function CmsEditorPage() {
               {fixedIndustries.map((ind) => (
                 <span key={ind} className="adm-manage-chip">
                   {ind}
-                  {fixedIndustries.length > 1 && (
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveIndustry(ind)}
-                      title={`Remove ${ind}`}
-                    >
-                      <X size={12} />
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveIndustry(ind)}
+                    title={`Remove ${ind}`}
+                  >
+                    <X size={12} />
+                  </button>
                 </span>
               ))}
             </div>
@@ -1734,7 +1915,7 @@ export default function CmsEditorPage() {
                         id: v._id,
                         title: v.title,
                         clientName: v.clientName,
-                        niche: v.niche || fixedIndustries[0] || 'Real Estate',
+                        niche: v.niche || fixedIndustries[0] || '',
                         platform: v.platform || 'Instagram',
                         viewsLabel: v.viewsLabel,
                         metricNote: v.metricNote || '',
@@ -2005,17 +2186,60 @@ export default function CmsEditorPage() {
             </div>
 
             <div className="adm-card adm-cms__form-block">
-              <h2>3. How We Work (6 Steps)</h2>
+              <div className="adm-block-head">
+                <h2>3. How We Work ({(draft.processSteps || []).length} Steps)</h2>
+                <button
+                  type="button"
+                  className="adm-btn adm-btn--navy"
+                  onClick={() => {
+                    const cur = draft.processSteps || [];
+                    const nextNum = String(cur.length + 1).padStart(2, '0');
+                    const next = [
+                      ...cur,
+                      {
+                        number: nextNum,
+                        title: '',
+                        description: '',
+                        deliverables: ['', '', '', ''],
+                      },
+                    ];
+                    setDraft({ ...draft, processSteps: next });
+                  }}
+                >
+                  <Plus size={14} />
+                  <span>Add Step</span>
+                </button>
+              </div>
               {(draft.processSteps || []).map((step, idx) => (
                 <div key={idx} className="adm-step-edit-block">
+                  <div className="adm-service-edit-card__top">
+                    <span className="adm-pill">Step {String(idx + 1).padStart(2, '0')}</span>
+                    <button
+                      type="button"
+                      className="adm-icon-del"
+                      title="Delete step"
+                      onClick={() => {
+                        const next = (draft.processSteps || [])
+                          .filter((_, i) => i !== idx)
+                          .map((s, i) => ({ ...s, number: String(i + 1).padStart(2, '0') }));
+                        setDraft({ ...draft, processSteps: next });
+                      }}
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
                   <div className="adm-grid-2">
                     <div className="adm-field">
-                      <label>Step {step.number || `0${idx + 1}`} Title</label>
+                      <label>Step {String(idx + 1).padStart(2, '0')} Title</label>
                       <input
                         value={step.title || ''}
                         onChange={(e) => {
                           const next = [...draft.processSteps];
-                          next[idx] = { ...next[idx], title: e.target.value };
+                          next[idx] = {
+                            ...next[idx],
+                            number: String(idx + 1).padStart(2, '0'),
+                            title: e.target.value,
+                          };
                           setDraft({ ...draft, processSteps: next });
                         }}
                       />

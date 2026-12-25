@@ -17,10 +17,19 @@ export default function PlanBuilder({ brand, planBuilder, onTrack }) {
     ? rawSelectedNiche
     : niches[0].name;
 
+  const activePlatforms = useMemo(() => {
+    const valid = selectedPlatforms.filter((p) => platformsList.includes(p));
+    return valid.length > 0 ? valid : platformsList.slice(0, Math.min(2, platformsList.length));
+  }, [selectedPlatforms, platformsList]);
+
   const togglePlatform = (p) => {
     setCustomEditedMsg(null);
-    setSelectedPlatforms((prev) =>
-      prev.includes(p) ? (prev.length > 1 ? prev.filter((item) => item !== p) : prev) : [...prev, p]
+    setSelectedPlatforms(() =>
+      activePlatforms.includes(p)
+        ? activePlatforms.length > 1
+          ? activePlatforms.filter((item) => item !== p)
+          : activePlatforms
+        : [...activePlatforms, p]
     );
   };
 
@@ -33,10 +42,10 @@ export default function PlanBuilder({ brand, planBuilder, onTrack }) {
       'I’d like a quote for this monthly plan.',
       `• Reels per month: ${reelsPerMonth}`,
       `• Industry: ${selectedNiche}`,
-      `• Platforms: ${selectedPlatforms.join(', ')}`,
+      `• Platforms: ${activePlatforms.join(', ')}`,
       'When could we start?',
     ].join('\n');
-  }, [brand, clientName, reelsPerMonth, selectedNiche, selectedPlatforms]);
+  }, [brand, clientName, reelsPerMonth, selectedNiche, activePlatforms]);
 
   const finalMessage = customEditedMsg !== null ? customEditedMsg : generatedMessage;
   const whatsappUrl = buildWhatsAppUrl(brand?.whatsappNumber, finalMessage);
@@ -122,7 +131,7 @@ export default function PlanBuilder({ brand, planBuilder, onTrack }) {
               <span className="rehman-builder__lbl">3. Platforms</span>
               <div className="rehman-builder__pills">
                 {platformsList.map((p) => {
-                  const active = selectedPlatforms.includes(p);
+                  const active = activePlatforms.includes(p);
                   return (
                     <button
                       key={p}
@@ -146,7 +155,7 @@ export default function PlanBuilder({ brand, planBuilder, onTrack }) {
                 <span>Reels / month</span>
               </div>
               <div className="rehman-metric-tile">
-                <strong>{selectedPlatforms.length}</strong>
+                <strong>{activePlatforms.length}</strong>
                 <span>Platforms selected</span>
               </div>
             </div>
