@@ -195,6 +195,33 @@
 }
 .login-form .submit-btn:hover:enabled svg { transform: translateX(4px); }
 .login-form .submit-btn:active:enabled { transform: scale(.986); }
+
+.login-training-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  align-self: center;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 520;
+  color: #c8c6cf;
+  border: 1px solid #2c2c31;
+  background: #121215;
+  transition: color .18s, border-color .18s, background .18s;
+}
+
+.login-training-link svg {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.login-training-link:hover {
+  color: #ffffff;
+  border-color: #52525b;
+  background: #19191d;
+}
 .login-panel button:disabled { cursor: default; }
 .login-main :is(button,a):focus-visible { outline: 2px solid white; outline-offset: 4px; }
 

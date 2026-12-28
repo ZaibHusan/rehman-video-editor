@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { AlertCircle, ArrowRight, Check, Mail, Pencil, RotateCw } from 'lucide-react';
+import { AlertCircle, ArrowRight, Check, Mail, Pencil, PlayCircle, RotateCw } from 'lucide-react';
+import { ADMIN_TRAINING_DRIVE_URL } from '../../layouts/DashboardLayout/DashboardLayout.jsx';
 import { motion as Motion, useReducedMotion } from 'motion/react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth.js';
@@ -157,11 +158,22 @@ export default function AdminLogin({ onVerified }) {
                             </div>
                         )}
                         {!sent ? (
-                            <button type="submit" className="submit-btn" disabled={busy}>
-                                {busy && <span className="btn-spinner" aria-hidden="true" />}
-                                <span aria-live="polite">{busy ? 'Sending code…' : 'Send code'}</span>
-                                {!busy && <ArrowRight size={20} aria-hidden="true" />}
-                            </button>
+                            <>
+                                <button type="submit" className="submit-btn" disabled={busy}>
+                                    {busy && <span className="btn-spinner" aria-hidden="true" />}
+                                    <span aria-live="polite">{busy ? 'Sending code…' : 'Send code'}</span>
+                                    {!busy && <ArrowRight size={20} aria-hidden="true" />}
+                                </button>
+                                <a
+                                    href={ADMIN_TRAINING_DRIVE_URL}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="login-training-link"
+                                >
+                                    <PlayCircle size={15} aria-hidden="true" />
+                                    <span>Watch Admin Panel Training Video</span>
+                                </a>
+                            </>
                         ) : (
                             <div className="code-actions">
                                 <span role="status">

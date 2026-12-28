@@ -87,6 +87,19 @@
   border-top: 1px solid rgba(189, 208, 240, 0.14);
 }
 
+.adm-sidebar .adm-sidebar__training {
+  width: 100%;
+  background: linear-gradient(135deg, #ff2438 0%, #d41124 100%);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(255, 36, 56, 0.26);
+}
+
+.adm-sidebar__training:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(255, 36, 56, 0.38);
+}
+
 .adm-sidebar .adm-sidebar__live {
   width: 100%;
   background: rgba(255, 255, 255, 0.08);
@@ -168,6 +181,24 @@
   gap: 8px;
 }
 
+.adm-topbar .adm-topbar__train-btn {
+  background: var(--adm-red-soft);
+  border: 1px solid var(--adm-red-border);
+  color: var(--adm-red-deep);
+  padding: 8px 13px;
+  font-size: 13px;
+}
+
+.adm-topbar .adm-topbar__train-btn:hover {
+  background: var(--adm-red);
+  border-color: var(--adm-red);
+  color: #ffffff;
+}
+
+.adm-topbar__train-short {
+  display: none;
+}
+
 .adm-topbar .adm-topbar__out-btn {
   display: none;
 }
@@ -206,12 +237,31 @@
 
   .adm-topbar .adm-topbar__out-btn {
     display: inline-flex;
-    padding: 8px 10px;
+    padding: 8px 9px;
+  }
+
+  .adm-topbar .adm-topbar__train-btn {
+    padding: 7px 10px;
+    font-size: 12px;
+    gap: 5px;
+  }
+
+  .adm-topbar__train-full {
+    display: none;
+  }
+
+  .adm-topbar__train-short {
+    display: inline;
   }
 
   .adm-topbar .adm-topbar__live-btn {
-    padding: 7px 11px;
+    padding: 7px 10px;
     font-size: 12px;
+    gap: 5px;
+  }
+
+  .adm-topbar__actions {
+    gap: 6px;
   }
 
   .adm-topbar__actions .adm-btn {
@@ -258,7 +308,149 @@
 @media (max-width: 359px) {
   .adm-topbar__mobile-brand {
     gap: 6px;
-    font-size: 13px;
+    font-size: 12.5px;
+  }
+
+  .adm-topbar__mobile-brand strong {
+    display: none;
+  }
+}
+
+/* HD Training Video Player Modal */
+.adm-training-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 320;
+  background: rgba(8, 20, 38, 0.76);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.adm-training-modal {
+  width: min(960px, 100%);
+  background: #ffffff;
+  border-radius: 20px;
+  border: 1px solid var(--adm-border);
+  box-shadow: 0 24px 64px rgba(8, 20, 38, 0.36);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.adm-training-modal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--adm-border);
+  flex-wrap: wrap;
+}
+
+.adm-training-modal__title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.adm-training-modal__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--adm-red-soft);
+  border: 1px solid var(--adm-red-border);
+  color: var(--adm-red-deep);
+  font-size: 11.5px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.adm-training-modal__title h2 {
+  font-family: var(--font-heading);
+  font-size: 17px;
+  line-height: 1.25;
+  color: var(--adm-navy);
+}
+
+.adm-training-modal__title p {
+  font-size: 12.5px;
+  color: var(--adm-muted);
+  margin-top: 2px;
+}
+
+.adm-training-modal__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.adm-training-modal__drive {
+  padding: 7px 12px;
+  font-size: 12.5px;
+}
+
+.adm-training-modal__close {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #f1f5f9;
+  color: var(--adm-navy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 150ms ease, color 150ms ease;
+}
+
+.adm-training-modal__close:hover {
+  background: var(--adm-red);
+  color: #ffffff;
+}
+
+.adm-training-modal__player {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #081426;
+}
+
+.adm-training-modal__player iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+@media (max-width: 767px) {
+  .adm-training-backdrop {
+    padding: 12px;
+  }
+
+  .adm-training-modal {
+    border-radius: 16px;
+  }
+
+  .adm-training-modal__head {
+    padding: 13px 14px;
+  }
+
+  .adm-training-modal__badge {
+    display: none;
+  }
+
+  .adm-training-modal__title h2 {
+    font-size: 15px;
+  }
+
+  .adm-training-modal__title p {
+    display: none;
   }
 }
 
