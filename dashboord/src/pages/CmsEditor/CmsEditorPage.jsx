@@ -2,9 +2,11 @@ import { useMemo, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
+  ExternalLink,
   Image as ImageIcon,
   Loader2,
   Pause,
+  Pencil,
   Play,
   Plus,
   RotateCcw,
@@ -226,6 +228,15 @@ export default function CmsEditorPage() {
   const [newIndustryInput, setNewIndustryInput] = useState('');
   const [newPlatformInput, setNewPlatformInput] = useState('');
   const [newTickerInput, setNewTickerInput] = useState('');
+  const [socialPlatformForm, setSocialPlatformForm] = useState({
+    open: false,
+    editId: null,
+    name: '',
+    url: '',
+    logoFile: null,
+    logoPreviewUrl: '',
+    existingLogo: null,
+  });
 
   const draft = editedContent || siteContent;
   const hasUnsavedText = Boolean(editedContent);
@@ -381,6 +392,162 @@ export default function CmsEditorPage() {
       whatsappBot: draft.whatsappBot,
     });
     if (ok) setEditedContent(null);
+  };
+
+  const socialPlatformsList = Array.isArray(draft.brand?.socialLinks)
+    ? draft.brand.socialLinks
+    : [];
+
+  const resetSocialPlatformForm = () => {
+    if (socialPlatformForm.logoPreviewUrl?.startsWith('blob:')) {
+      URL.revokeObjectURL(socialPlatformForm.logoPreviewUrl);
+    }
+    setSocialPlatformForm({
+      open: false,
+      editId: null,
+      name: '',
+      url: '',
+      logoFile: null,
+      logoPreviewUrl: '',
+      existingLogo: null,
+    });
+  };
+
+  const openAddSocialPlatform = () => {
+    if (socialPlatformForm.logoPreviewUrl?.startsWith('blob:')) {
+      URL.revokeObjectURL(socialPlatformForm.logoPreviewUrl);
+    }
+    setSocialPlatformForm({
+      open: true,
+      editId: null,
+      name: '',
+      url: '',
+      logoFile: null,
+      logoPreviewUrl: '',
+      existingLogo: null,
+    });
+  };
+
+  const openEditSocialPlatform = (item) => {
+    if (socialPlatformForm.logoPreviewUrl?.startsWith('blob:')) {
+      URL.revokeObjectURL(socialPlatformForm.logoPreviewUrl);
+    }
+    setSocialPlatformForm({
+      open: true,
+      editId: item.id,
+      name: item.name || '',
+      url: item.url || '',
+      logoFile: null,
+      logoPreviewUrl: item.logo?.url || '',
+      existingLogo: item.logo?.url ? item.logo : null,
+    });
+  };
+
+  const normalizeSocialUrl = (rawUrl) => {
+    const trimmed = String(rawUrl || '').trim();
+    if (!trimmed) return '';
+    if (/^(https?:\/\/|mailto:|tel:)/i.test(trimmed)) return trimmed;
+    return `https://${trimmed}`;
+  };
+
+  const handleSubmitSocialPlatform = async () => {
+    const cleanName = socialPlatformForm.name.trim();
+    const cleanUrl = normalizeSocialUrl(socialPlatformForm.url);
+
+    if (!socialPlatformForm.editId && !socialPlatformForm.logoFile) {
+      notify('Please upload the platform logo image first.', 'error');
+      return;
+    }
+    if (!cleanName) {
+      notify('Please enter the platform name.', 'error');
+      return;
+    }
+    if (!cleanUrl) {
+      notify('Please enter the platform link.', 'error');
+      return;
+    }
+
+    const persistSocialLinks = async (resolvedLogo) => {
+      const currentList = Array.isArray(draft.brand?.socialLinks)
+        ? draft.brand.socialLinks
+        : [];
+      const nextList = socialPlatformForm.editId
+        ? currentList.map((item) =>
+            item.id === socialPlatformForm.editId
+              ? { id: item.id, name: cleanName, url: cleanUrl, logo: resolvedLogo }
+              : item
+          )
+        : [
+            ...currentList,
+            {
+              id: `platform-${Date.now()}`,
+              name: cleanName,
+              url: cleanUrl,
+              logo: resolvedLogo,
+            },
+          ];
+
+      const nextBrand = {
+        ...draft.brand,
+        socialLinks: nextList,
+        socialLinksInitialized: true,
+      };
+      if (editedContent) {
+        setEditedContent({ ...editedContent, brand: nextBrand });
+      }
+      const saved = await saveSiteContent({ brand: nextBrand }, true);
+      if (saved) {
+        notify(
+          socialPlatformForm.editId
+            ? 'Platform updated & saved!'
+            : 'Platform added & saved!'
+        );
+        resetSocialPlatformForm();
+      }
+      return saved;
+    };
+
+    if (socialPlatformForm.logoFile) {
+      await uploadSingleFile(
+        socialPlatformForm.logoFile,
+        'socialPlatformLogo',
+        'rehman-portfolio/socials',
+        async (media) => {
+          if (!media?.url) return false;
+          return persistSocialLinks({
+            url: media.url,
+            publicId: media.publicId || '',
+          });
+        }
+      );
+      return;
+    }
+
+    await persistSocialLinks(
+      socialPlatformForm.existingLogo || { url: '', publicId: '' }
+    );
+  };
+
+  const handleDeleteSocialPlatform = async (targetId) => {
+    const currentList = Array.isArray(draft.brand?.socialLinks)
+      ? draft.brand.socialLinks
+      : [];
+    const nextList = currentList.filter((item) => item.id !== targetId);
+    const nextBrand = {
+      ...draft.brand,
+      socialLinks: nextList,
+      socialLinksInitialized: true,
+    };
+    if (editedContent) {
+      setEditedContent({ ...editedContent, brand: nextBrand });
+    }
+    const saved = await saveSiteContent({ brand: nextBrand }, true);
+    if (saved) {
+      if (socialPlatformForm.editId === targetId) {
+        resetSocialPlatformForm();
+      }
+      notify('Platform deleted.');
+    }
   };
 
   const handleAboutServicesSave = async (e) => {
@@ -652,92 +819,266 @@ export default function CmsEditorPage() {
               </div>
             </div>
 
-            <div className="adm-grid-3">
-              <div className="adm-field">
-                <label>Instagram Link</label>
-                <input
-                  value={draft.brand?.socials?.instagram || ''}
-                  onChange={(e) =>
-                    setDraft({
-                      ...draft,
-                      brand: {
-                        ...draft.brand,
-                        socials: { ...draft.brand?.socials, instagram: e.target.value },
-                      },
-                    })
-                  }
-                />
+            <div className="adm-subpanel adm-social-panel">
+              <div className="adm-block-head">
+                <div>
+                  <h3>
+                    Social &amp; Portfolio Platforms ({socialPlatformsList.length})
+                  </h3>
+                  <p className="adm-social-panel__sub">
+                    Add any platform with its logo, name, and link. Edit or delete anytime.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="adm-btn adm-btn--primary"
+                  disabled={saving || isAnyUploading}
+                  onClick={openAddSocialPlatform}
+                >
+                  <Plus size={14} />
+                  <span>Add a Platform</span>
+                </button>
               </div>
-              <div className="adm-field">
-                <label>TikTok Link</label>
-                <input
-                  value={draft.brand?.socials?.tiktok || ''}
-                  onChange={(e) =>
-                    setDraft({
-                      ...draft,
-                      brand: {
-                        ...draft.brand,
-                        socials: { ...draft.brand?.socials, tiktok: e.target.value },
-                      },
-                    })
-                  }
-                />
-              </div>
-              <div className="adm-field">
-                <label>WhatsApp Channel Link</label>
-                <input
-                  value={draft.brand?.socials?.whatsappChannel || ''}
-                  onChange={(e) =>
-                    setDraft({
-                      ...draft,
-                      brand: {
-                        ...draft.brand,
-                        socials: { ...draft.brand?.socials, whatsappChannel: e.target.value },
-                      },
-                    })
-                  }
-                />
-              </div>
-            </div>
 
-            <div className="adm-grid-2">
-              <div className="adm-field">
-                <label>Linktree Link</label>
-                <input
-                  value={draft.brand?.socials?.linktree || ''}
-                  onChange={(e) =>
-                    setDraft({
-                      ...draft,
-                      brand: {
-                        ...draft.brand,
-                        socials: { ...draft.brand?.socials, linktree: e.target.value },
-                      },
-                    })
-                  }
-                />
-              </div>
-              <div className="adm-field">
-                <label>Google Drive Portfolio Link</label>
-                <input
-                  value={draft.brand?.socials?.drivePortfolio || ''}
-                  onChange={(e) =>
-                    setDraft({
-                      ...draft,
-                      brand: {
-                        ...draft.brand,
-                        socials: { ...draft.brand?.socials, drivePortfolio: e.target.value },
-                      },
-                    })
-                  }
-                />
-              </div>
+              {socialPlatformForm.open && (
+                <div className="adm-social-composer">
+                  <div className="adm-social-composer__head">
+                    <strong>
+                      {socialPlatformForm.editId ? 'Update Platform' : 'Add New Platform'}
+                    </strong>
+                    <button
+                      type="button"
+                      className="adm-social-composer__close"
+                      onClick={resetSocialPlatformForm}
+                      aria-label="Close platform form"
+                    >
+                      <X size={15} />
+                    </button>
+                  </div>
+
+                  <div className="adm-social-composer__body">
+                    <div className="adm-field">
+                      <label>
+                        1. Platform Logo {socialPlatformForm.editId ? '' : '*'}
+                      </label>
+                      <div className="adm-social-composer__logo-row">
+                        {socialPlatformForm.logoPreviewUrl ? (
+                          <img
+                            src={socialPlatformForm.logoPreviewUrl}
+                            alt="Platform logo preview"
+                            className="adm-social-logo-preview"
+                          />
+                        ) : (
+                          <div className="adm-social-logo-preview adm-social-logo-preview--empty">
+                            <ImageIcon size={18} />
+                          </div>
+                        )}
+
+                        {uploadState.activeKey !== 'socialPlatformLogo' && (
+                          <label
+                            className={`adm-upload-box adm-upload-box--sm ${
+                              socialPlatformForm.logoFile ? 'has-file' : ''
+                            } ${isAnyUploading ? 'is-disabled' : ''}`}
+                          >
+                            <Upload size={14} />
+                            <span>
+                              {socialPlatformForm.logoFile
+                                ? `Selected: ${socialPlatformForm.logoFile.name}`
+                                : socialPlatformForm.logoPreviewUrl
+                                  ? 'Change Logo Image'
+                                  : 'Upload Logo Image'}
+                            </span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              hidden
+                              disabled={isAnyUploading}
+                              onChange={(e) => {
+                                const file = e.target.files?.[0] || null;
+                                e.target.value = '';
+                                if (!file) return;
+                                setSocialPlatformForm((prev) => ({
+                                  ...prev,
+                                  logoFile: file,
+                                  logoPreviewUrl: replaceObjectUrl(
+                                    prev.logoPreviewUrl,
+                                    file
+                                  ),
+                                }));
+                              }}
+                            />
+                          </label>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="adm-grid-2">
+                      <div className="adm-field">
+                        <label>2. Platform Name *</label>
+                        <input
+                          value={socialPlatformForm.name}
+                          placeholder="Enter platform name"
+                          onChange={(e) =>
+                            setSocialPlatformForm((prev) => ({
+                              ...prev,
+                              name: e.target.value,
+                            }))
+                          }
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              handleSubmitSocialPlatform();
+                            }
+                          }}
+                        />
+                      </div>
+
+                      <div className="adm-field">
+                        <label>3. Platform Link *</label>
+                        <input
+                          value={socialPlatformForm.url}
+                          placeholder="https://..."
+                          onChange={(e) =>
+                            setSocialPlatformForm((prev) => ({
+                              ...prev,
+                              url: e.target.value,
+                            }))
+                          }
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              handleSubmitSocialPlatform();
+                            }
+                          }}
+                        />
+                      </div>
+                    </div>
+
+                    <UploadProgressBox
+                      uploadState={uploadState}
+                      fieldKey="socialPlatformLogo"
+                      {...progressControls}
+                      successLabel="Platform logo uploaded & saved!"
+                    />
+
+                    <div className="adm-cms__btn-row">
+                      <button
+                        type="button"
+                        className="adm-btn adm-btn--navy"
+                        disabled={saving || isAnyUploading}
+                        onClick={handleSubmitSocialPlatform}
+                      >
+                        {uploadState.activeKey === 'socialPlatformLogo' ? (
+                          <Loader2 size={14} className="adm-spin" />
+                        ) : socialPlatformForm.editId ? (
+                          <Save size={14} />
+                        ) : (
+                          <Plus size={14} />
+                        )}
+                        <span>
+                          {uploadState.activeKey === 'socialPlatformLogo'
+                            ? `Uploading (${uploadState.percent}%)...`
+                            : socialPlatformForm.editId
+                              ? 'Update Platform'
+                              : 'Add Platform'}
+                        </span>
+                      </button>
+
+                      <button
+                        type="button"
+                        className="adm-btn adm-btn--ghost"
+                        disabled={saving || isAnyUploading}
+                        onClick={resetSocialPlatformForm}
+                      >
+                        <span>Cancel</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {socialPlatformsList.length > 0 ? (
+                <div className="adm-social-grid">
+                  {socialPlatformsList.map((item) => {
+                    const isEditing = socialPlatformForm.editId === item.id;
+                    return (
+                      <div
+                        key={item.id}
+                        className={`adm-social-card ${isEditing ? 'is-editing' : ''}`}
+                      >
+                        {item.logo?.url ? (
+                          <img
+                            src={item.logo.url}
+                            alt={item.name}
+                            className="adm-social-card__logo"
+                          />
+                        ) : (
+                          <div
+                            className="adm-social-card__logo adm-social-card__logo--empty"
+                            title="Click Edit to upload platform logo"
+                          >
+                            {(item.name || 'PL').slice(0, 2).toUpperCase()}
+                          </div>
+                        )}
+
+                        <div className="adm-social-card__info">
+                          <div className="adm-social-card__title-row">
+                            <strong>{item.name}</strong>
+                            {!item.logo?.url && (
+                              <span className="adm-social-card__nologo">Add logo</span>
+                            )}
+                          </div>
+                          <a
+                            href={item.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="adm-social-card__url"
+                            title={item.url}
+                          >
+                            <span>{item.url}</span>
+                            <ExternalLink size={11} />
+                          </a>
+                        </div>
+
+                        <div className="adm-social-card__actions">
+                          <button
+                            type="button"
+                            className="adm-social-card__edit"
+                            disabled={saving || isAnyUploading}
+                            onClick={() => openEditSocialPlatform(item)}
+                            title={`Edit ${item.name}`}
+                          >
+                            <Pencil size={13} />
+                            <span>Edit</span>
+                          </button>
+                          <button
+                            type="button"
+                            className="adm-icon-del"
+                            disabled={saving || isAnyUploading}
+                            onClick={() => handleDeleteSocialPlatform(item.id)}
+                            title={`Delete ${item.name}`}
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                !socialPlatformForm.open && (
+                  <div className="adm-social-empty">
+                    No platforms added yet. Click <strong>Add a Platform</strong> to upload a logo, name, and link.
+                  </div>
+                )
+              )}
             </div>
           </div>
 
           <div className="adm-card adm-cms__form-block">
             <h2>2. Homepage Hero Section</h2>
             <div className="adm-field">
-              <label>Small Badge Above Headline</label>
+              <label>Hero Greeting Line (Above Headline)</label>
               <input
                 value={draft.hero?.eyebrow || ''}
                 onChange={(e) =>

@@ -3,7 +3,31 @@
 }
 
 .rehman-testimonials__head {
-  margin-bottom: 32px;
+  margin-bottom: 34px;
+  text-align: center;
+}
+
+.rehman-testimonials__title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 1.6vw, 18px);
+  font-size: clamp(24px, 4.6vw, 56px);
+  line-height: 1.08;
+}
+
+.rehman-testimonials__title-core {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.rehman-testimonials__curve {
+  flex: 0 1 clamp(26px, 9vw, 118px);
+  min-width: 18px;
+  height: clamp(9px, 1.35vw, 17px);
+  color: #ffda89;
+  overflow: visible;
 }
 
 .rehman-testimonials__grid {

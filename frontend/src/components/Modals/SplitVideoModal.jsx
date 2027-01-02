@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { MessageCircle, X } from 'lucide-react';
 import { greeting, buildWhatsAppUrl } from '../../utils/whatsapp.js';
+import { splitHighlightTitle } from '../../utils/highlightTitle.js';
 import AdaptiveVideoPlayer from '../VideoPlayer/AdaptiveVideoPlayer.jsx';
 import './Modals.css';
 
@@ -28,6 +29,8 @@ export default function SplitVideoModal({ modalData, brand, onClose, onTrack }) 
   );
 
   const playerKey = modalData.video?.url || modalData.videoUrl || modalData.title;
+  const isIntro = modalData.tag === 'Intro';
+  const introParts = isIntro ? splitHighlightTitle(modalData.title) : null;
 
   return (
     <div className="rehman-modal-backdrop" onClick={onClose} role="dialog" aria-modal="true">
@@ -62,9 +65,17 @@ export default function SplitVideoModal({ modalData, brand, onClose, onTrack }) 
           {modalData.tag && <span className="rehman-split-modal__tag">{modalData.tag}</span>}
           <h3
             className="rehman-split-modal__title"
-            data-intro={modalData.tag === 'Intro' || undefined}
+            data-intro={isIntro || undefined}
           >
-            {modalData.title}
+            {introParts ? (
+              <>
+                {introParts.before}
+                <span className="rehman-split-modal__intro-hl">{introParts.highlight}</span>
+                {introParts.after}
+              </>
+            ) : (
+              modalData.title
+            )}
           </h3>
           {modalData.subtitle && (
             <p className="rehman-split-modal__subtitle">{modalData.subtitle}</p>

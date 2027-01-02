@@ -111,29 +111,8 @@
 .rehman-split-modal__title[data-intro] {
   font-size: clamp(28px, 8.5vw, 44px);
   line-height: 1.16;
-  color: var(--brand-red-bright);
-}
-
-@supports (background-clip: text) or (-webkit-background-clip: text) {
-  .rehman-split-modal__title[data-intro] {
-    background-image:
-      linear-gradient(112deg, transparent 15%, #fff9 23%, transparent 31%, transparent 64%, #fff6 74%, transparent 81%),
-      linear-gradient(175deg, #ff9e9e 10%, #ff3940 34%, #f50b19 56%, #ff393f 76%, #ff8386 94%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    -webkit-text-stroke: .014em #ffe1df;
-    filter: drop-shadow(0 .045em 0 #960717) drop-shadow(0 0 .23em #ff24384d);
-  }
-}
-
-@media (forced-colors: active) {
-  .rehman-split-modal__title[data-intro] {
-    color: CanvasText;
-    background: none;
-    -webkit-text-stroke: 0;
-    filter: none;
-  }
+  letter-spacing: 0.01em;
+  color: #ffffff;
 }
 
 .rehman-split-modal__subtitle {

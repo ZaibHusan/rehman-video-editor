@@ -2,13 +2,17 @@ export default function SeoHead({ brand, hero }) {
   const title = [brand.name, hero?.eyebrow].filter(Boolean).join(' · ') || 'Portfolio';
   const description = hero?.brandSubheadline || brand.tagline;
   const logo = brand.logo?.url;
+  const sameAsLinks = Array.isArray(brand.socialLinks)
+    ? brand.socialLinks.map((item) => item?.url?.trim()).filter(Boolean)
+    : [brand.socials?.instagram, brand.socials?.tiktok, brand.socials?.linktree].filter(Boolean);
+
   const person = {
     '@context': 'https://schema.org',
     '@type': 'Person',
     name: brand.name,
     jobTitle: hero?.eyebrow,
     email: brand.email,
-    sameAs: [brand.socials?.instagram, brand.socials?.tiktok, brand.socials?.linktree].filter(Boolean),
+    sameAs: sameAsLinks,
   };
 
   return (

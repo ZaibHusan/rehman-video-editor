@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import {
   ArrowRight,
-  ExternalLink,
+  ArrowUpRight,
+  Globe,
   Mail,
   MessageCircle,
   PhoneCall,
@@ -44,6 +45,36 @@ export default function FaqContactFooter({ brand, faqs, hasPlan, onTrack }) {
     brand?.whatsappNumber,
     `${greeting(brand)} When are you free for a 15-minute call about video editing?`
   );
+
+  const socialPlatforms = Array.isArray(brand?.socialLinks)
+    ? brand.socialLinks.filter((item) => item?.name?.trim() && item?.url?.trim())
+    : [
+        brand?.socials?.instagram && {
+          id: 'instagram',
+          name: 'Instagram',
+          url: brand.socials.instagram,
+        },
+        brand?.socials?.tiktok && {
+          id: 'tiktok',
+          name: 'TikTok',
+          url: brand.socials.tiktok,
+        },
+        brand?.socials?.whatsappChannel && {
+          id: 'whatsapp-channel',
+          name: 'WhatsApp Channel',
+          url: brand.socials.whatsappChannel,
+        },
+        brand?.socials?.linktree && {
+          id: 'linktree',
+          name: 'Linktree',
+          url: brand.socials.linktree,
+        },
+        brand?.socials?.drivePortfolio && {
+          id: 'drive-portfolio',
+          name: 'Google Drive',
+          url: brand.socials.drivePortfolio,
+        },
+      ].filter(Boolean);
 
   return (
     <>
@@ -214,6 +245,57 @@ export default function FaqContactFooter({ brand, faqs, hasPlan, onTrack }) {
             </div>
           )}
 
+          {socialPlatforms.length > 0 && (
+            <div className="rehman-footer__socials-band">
+              <span className="section-eyebrow rehman-footer__socials-label">
+                FOLLOW &amp; EXPLORE
+              </span>
+
+              <div className="rehman-footer__socials" role="list">
+                {socialPlatforms.map((platform, idx) => {
+                  const logoUrl = platform.logo?.url;
+                  const initials = platform.name.trim().slice(0, 2).toUpperCase();
+
+                  return (
+                    <a
+                      key={platform.id || `${platform.name}-${idx}`}
+                      role="listitem"
+                      href={platform.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-cursor="pointer"
+                      className="rehman-social-pill"
+                      onClick={() =>
+                        onTrack?.('button_click', `Footer Social: ${platform.name}`)
+                      }
+                    >
+                      <span className="rehman-social-pill__orb" aria-hidden="true">
+                        {logoUrl ? (
+                          <img
+                            src={logoUrl}
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        ) : initials ? (
+                          <span className="rehman-social-pill__initials">{initials}</span>
+                        ) : (
+                          <Globe size={16} />
+                        )}
+                      </span>
+
+                      <span className="rehman-social-pill__name">{platform.name}</span>
+
+                      <span className="rehman-social-pill__arrow" aria-hidden="true">
+                        <ArrowUpRight size={13} />
+                      </span>
+                    </a>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           <div className="rehman-footer__bottom">
             <div className="rehman-footer__brand-row">
               {brand.logo?.url && (
@@ -229,58 +311,9 @@ export default function FaqContactFooter({ brand, faqs, hasPlan, onTrack }) {
               </span>
             </div>
 
-            <div className="rehman-footer__socials">
-              {brand?.socials?.instagram && (
-                <a
-                  href={brand.socials.instagram}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => onTrack?.('button_click', 'Footer Social: Instagram')}
-                >
-                  Instagram <ExternalLink size={12} />
-                </a>
-              )}
-              {brand?.socials?.tiktok && (
-                <a
-                  href={brand.socials.tiktok}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => onTrack?.('button_click', 'Footer Social: TikTok')}
-                >
-                  TikTok <ExternalLink size={12} />
-                </a>
-              )}
-              {brand?.socials?.whatsappChannel && (
-                <a
-                  href={brand.socials.whatsappChannel}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => onTrack?.('button_click', 'Footer Social: WhatsApp Channel')}
-                >
-                  WhatsApp Channel <ExternalLink size={12} />
-                </a>
-              )}
-              {brand?.socials?.linktree && (
-                <a
-                  href={brand.socials.linktree}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => onTrack?.('button_click', 'Footer Social: Linktree')}
-                >
-                  Linktree <ExternalLink size={12} />
-                </a>
-              )}
-              {brand?.socials?.drivePortfolio && (
-                <a
-                  href={brand.socials.drivePortfolio}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => onTrack?.('button_click', 'Footer Social: Drive Portfolio')}
-                >
-                  Portfolio on Drive <ExternalLink size={12} />
-                </a>
-              )}
-            </div>
+            {brand?.location && (
+              <span className="rehman-footer__location">{brand.location}</span>
+            )}
           </div>
         </div>
       </footer>

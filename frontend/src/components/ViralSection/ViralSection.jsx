@@ -75,11 +75,53 @@ export default function ViralSection({ viralVideos, onOpenReelViewer, onTrack })
     <section id="viral" className="rehman-viral">
       <div className="container">
         <div className="rehman-viral__head">
-          <span className="rehman-viral__label">
-            <Trophy size={16} aria-hidden="true" /> Viral client results
-          </span>
-          <h2 className="section-title">
-            Client edits that got <span>the most views.</span>
+          <h2 className="section-title rehman-viral__title">
+            <svg
+              className="rehman-viral__curve rehman-viral__curve--left"
+              viewBox="0 0 120 18"
+              fill="none"
+              aria-hidden="true"
+            >
+              <defs>
+                <linearGradient id="viral-curve-grad-l" x1="0" y1="9" x2="120" y2="9" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="currentColor" stopOpacity="0" />
+                  <stop offset="55%" stopColor="currentColor" stopOpacity="0.55" />
+                  <stop offset="100%" stopColor="currentColor" stopOpacity="0.95" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M2 14C34 3 82 3 118 11"
+                stroke="url(#viral-curve-grad-l)"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+              />
+            </svg>
+
+            <span className="rehman-viral__title-core">
+              <Trophy className="rehman-viral__trophy" aria-hidden="true" />
+              <span className="rehman-glow-word">Client Results</span>
+            </span>
+
+            <svg
+              className="rehman-viral__curve rehman-viral__curve--right"
+              viewBox="0 0 120 18"
+              fill="none"
+              aria-hidden="true"
+            >
+              <defs>
+                <linearGradient id="viral-curve-grad-r" x1="120" y1="9" x2="0" y2="9" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="currentColor" stopOpacity="0" />
+                  <stop offset="55%" stopColor="currentColor" stopOpacity="0.55" />
+                  <stop offset="100%" stopColor="currentColor" stopOpacity="0.95" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M118 14C86 3 38 3 2 11"
+                stroke="url(#viral-curve-grad-r)"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+              />
+            </svg>
           </h2>
         </div>
 

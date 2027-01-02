@@ -9,9 +9,52 @@ export default function TestimonialsSection({ testimonials, onOpenSplitModal, on
     <section id="testimonials" className="rehman-testimonials">
       <div className="container">
         <div className="rehman-testimonials__head">
-          <span className="section-eyebrow">CLIENT TESTIMONIALS</span>
-          <h2 className="section-title">
-            Hear it from <span className="rehman-blue-hl">the clients.</span>
+          <h2 className="section-title rehman-testimonials__title">
+            <svg
+              className="rehman-testimonials__curve"
+              viewBox="0 0 120 18"
+              fill="none"
+              aria-hidden="true"
+            >
+              <defs>
+                <linearGradient id="testi-curve-grad-l" x1="0" y1="9" x2="120" y2="9" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="currentColor" stopOpacity="0" />
+                  <stop offset="55%" stopColor="currentColor" stopOpacity="0.55" />
+                  <stop offset="100%" stopColor="currentColor" stopOpacity="0.95" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M2 14C34 3 82 3 118 11"
+                stroke="url(#testi-curve-grad-l)"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+              />
+            </svg>
+
+            <span className="rehman-testimonials__title-core">
+              <span className="rehman-glow-word">Client Testimonials</span>
+            </span>
+
+            <svg
+              className="rehman-testimonials__curve"
+              viewBox="0 0 120 18"
+              fill="none"
+              aria-hidden="true"
+            >
+              <defs>
+                <linearGradient id="testi-curve-grad-r" x1="120" y1="9" x2="0" y2="9" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="currentColor" stopOpacity="0" />
+                  <stop offset="55%" stopColor="currentColor" stopOpacity="0.55" />
+                  <stop offset="100%" stopColor="currentColor" stopOpacity="0.95" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M118 14C86 3 38 3 2 11"
+                stroke="url(#testi-curve-grad-r)"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+              />
+            </svg>
           </h2>
         </div>
 

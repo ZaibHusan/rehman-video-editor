@@ -60,6 +60,31 @@ function cleanLegacyMedia(content) {
     next.hero = { ...content.hero };
     if (next.hero.bgVideoUrl === '/media/hero-showreel.mp4') next.hero.bgVideoUrl = '';
     if (isDemoPoster(next.hero.bgPosterUrl)) next.hero.bgPosterUrl = '';
+    const trimmedEyebrow = next.hero.eyebrow?.trim();
+    if (
+      trimmedEyebrow === 'Short-Form Video Editor & Motion Artist' ||
+      trimmedEyebrow === "Hi, I'm Rehman," ||
+      trimmedEyebrow === "Hi, I'm Rehman" ||
+      trimmedEyebrow === "Hi, I'm H-Rehman" ||
+      trimmedEyebrow === "Hi, I'm H-Rehman." ||
+      trimmedEyebrow === 'Hi, I’m H-Rehman.' ||
+      trimmedEyebrow === 'Hi, I’m H-Rehman'
+    ) {
+      next.hero.eyebrow = 'Hi I’m H-Rehman';
+    }
+    const trimmedBefore = next.hero.brandHeadlineBefore?.trim();
+    if (
+      trimmedBefore === 'Short-form video that' ||
+      trimmedBefore === 'a short-form video editor that'
+    ) {
+      next.hero.brandHeadlineBefore = 'I edit videos that ';
+    }
+    if (next.hero.brandHeadlineHighlight?.trim().toLowerCase() === 'stops the scroll') {
+      next.hero.brandHeadlineHighlight = 'stop the scroll';
+    }
+    if (next.hero.brandHeadlineAfter?.trim().toLowerCase() === 'and fills your calendar.') {
+      next.hero.brandHeadlineAfter = ' and grab attention.';
+    }
   }
   if (content.about) {
     next.about = { ...content.about };
@@ -69,11 +94,51 @@ function cleanLegacyMedia(content) {
   return next;
 }
 
+function buildInitialSocialLinksFromLegacy(socials) {
+  if (!socials || typeof socials !== 'object') return [];
+  const legacyEntries = [
+    ['instagram', 'Instagram', socials.instagram],
+    ['tiktok', 'TikTok', socials.tiktok],
+    ['whatsapp-channel', 'WhatsApp Channel', socials.whatsappChannel],
+    ['linktree', 'Linktree', socials.linktree],
+    ['drive-portfolio', 'Google Drive', socials.drivePortfolio],
+  ];
+
+  return legacyEntries
+    .filter(([, , rawUrl]) => typeof rawUrl === 'string' && rawUrl.trim().length > 0)
+    .map(([slug, label, rawUrl]) => ({
+      id: `platform-${slug}`,
+      name: label,
+      url: rawUrl.trim(),
+      logo: { url: '', publicId: '' },
+    }));
+}
+
 function enrichSiteContentMedia(siteContent) {
   if (!siteContent) return siteContent;
   const next = cleanLegacyMedia(siteContent);
 
   if (next.brand) {
+    const rawSocialLinks =
+      Array.isArray(next.brand.socialLinks) &&
+      (next.brand.socialLinks.length > 0 || next.brand.socialLinksInitialized)
+        ? next.brand.socialLinks
+        : buildInitialSocialLinksFromLegacy(next.brand.socials);
+
+    const enrichedSocialLinks = rawSocialLinks
+      .filter((item) => item && (item.name || item.url))
+      .map((item, idx) => ({
+        id: item.id || `platform-${idx + 1}`,
+        name: String(item.name || '').trim(),
+        url: String(item.url || '').trim(),
+        logo: item.logo?.url
+          ? {
+              url: optimizeCloudinaryUrl(item.logo.url, false),
+              publicId: item.logo.publicId || '',
+            }
+          : { url: '', publicId: '' },
+      }));
+
     next.brand = {
       ...next.brand,
       ...(next.brand.logo?.url
@@ -87,6 +152,7 @@ function enrichSiteContentMedia(siteContent) {
             },
           }
         : {}),
+      socialLinks: enrichedSocialLinks,
     };
   }
 
@@ -232,6 +298,7 @@ export async function cleanupDraftUploadService({ publicId, resourceType = 'vide
   const inSite =
     siteDoc?.brand?.logo?.publicId === publicId ||
     siteDoc?.brand?.portrait?.publicId === publicId ||
+    (siteDoc?.brand?.socialLinks || []).some((item) => item?.logo?.publicId === publicId) ||
     siteDoc?.about?.introVideoPublicId === publicId ||
     extractCloudinaryPublicId(siteDoc?.about?.introVideoUrl) === publicId ||
     siteDoc?.hero?.bgVideoPublicId === publicId ||
@@ -261,6 +328,43 @@ export async function updateSiteContentService(payload) {
     payload.brand.portrait.publicId !== doc.brand.portrait.publicId
   ) {
     await deleteFromCloudinary(doc.brand.portrait.publicId, 'image');
+  }
+
+  // Normalize dynamic social platform entries & clean up replaced/deleted platform logos
+  if (Array.isArray(payload.brand?.socialLinks)) {
+    const sanitizedLinks = payload.brand.socialLinks
+      .filter((item) => item && String(item.name || '').trim() && String(item.url || '').trim())
+      .map((item, idx) => {
+        const verifiedLogo = item.logo?.url
+          ? normalizeTrustedMediaInput(
+              { url: item.logo.url, publicId: item.logo.publicId },
+              false
+            ) || { url: String(item.logo.url).trim(), publicId: String(item.logo.publicId || '').trim() }
+          : { url: '', publicId: '' };
+
+        return {
+          id: String(item.id || `platform-${Date.now()}-${idx}`).trim(),
+          name: String(item.name).trim(),
+          url: String(item.url).trim(),
+          logo: verifiedLogo,
+        };
+      });
+
+    const retainedLogoPublicIds = new Set(
+      sanitizedLinks.map((item) => item.logo?.publicId).filter(Boolean)
+    );
+    const previousLogoPublicIds = (doc.brand?.socialLinks || [])
+      .map((item) => item?.logo?.publicId)
+      .filter(Boolean);
+
+    for (const oldPid of previousLogoPublicIds) {
+      if (!retainedLogoPublicIds.has(oldPid)) {
+        await deleteFromCloudinary(oldPid, 'image');
+      }
+    }
+
+    payload.brand.socialLinks = sanitizedLinks;
+    payload.brand.socialLinksInitialized = true;
   }
 
   // Clean up replaced Intro Video from Cloudinary and normalize URL

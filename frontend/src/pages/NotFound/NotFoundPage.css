@@ -23,6 +23,8 @@
 .rehman-notfound__card h1 {
   font-family: var(--font-display);
   font-size: 36px;
+  line-height: 1.14;
+  color: #ffffff;
 }
 
 .rehman-notfound__card p {

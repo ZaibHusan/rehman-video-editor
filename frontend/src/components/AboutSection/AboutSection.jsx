@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowDown, ChevronDown, Play } from 'lucide-react';
 import { getOptimizedPosterUrl, warmHlsStream } from '../../utils/cloudinaryMedia.js';
+import { splitHighlightTitle } from '../../utils/highlightTitle.js';
 import { scrollToSection } from '../../utils/whatsapp.js';
 import './AboutSection.css';
 
@@ -26,6 +27,7 @@ export default function AboutSection({ brand, about, hasWork, onOpenIntroModal, 
     introVideoObj.url
   );
   const cleanCtaText = about?.ctaText?.replace(/\s*↓\s*$/, '');
+  const headingParts = splitHighlightTitle(about?.heading);
 
   return (
     <section id="about" className="rehman-about-wrap">
@@ -75,7 +77,17 @@ export default function AboutSection({ brand, about, hasWork, onOpenIntroModal, 
 
           <div className="rehman-about-content">
             <span className="section-eyebrow">{about?.eyebrow}</span>
-            <h2 className="section-title">{about?.heading}</h2>
+            <h2 className="section-title">
+              {headingParts ? (
+                <>
+                  {headingParts.before}
+                  <span className="rehman-glow-word">{headingParts.highlight}</span>
+                  {headingParts.after}
+                </>
+              ) : (
+                about?.heading
+              )}
+            </h2>
             <p className="rehman-about-content__bio">
               <span id="about-bio">{expanded ? bio : preview}</span>
               {preview !== bio && (

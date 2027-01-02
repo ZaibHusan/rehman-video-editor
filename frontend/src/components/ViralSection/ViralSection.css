@@ -8,37 +8,40 @@
 }
 
 .rehman-viral__head {
-  margin-bottom: 32px;
+  margin-bottom: 34px;
   text-align: center;
 }
 
-.rehman-viral__label {
+.rehman-viral__title {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  margin-bottom: 12px;
+  gap: clamp(8px, 1.6vw, 18px);
+  font-size: clamp(30px, 4.9vw, 60px);
+  line-height: 1.08;
+}
+
+.rehman-viral__title-core {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(7px, 1.1vw, 14px);
+  flex-shrink: 0;
+}
+
+.rehman-viral__trophy {
+  width: 0.78em;
+  height: 0.78em;
   color: var(--results-gold);
-  font: 700 11.5px/1.4 var(--font-grotesk);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 12px rgb(255 218 137 / 38%));
 }
 
-.rehman-viral__label::before,
-.rehman-viral__label::after {
-  content: '';
-  width: clamp(32px, 10vw, 80px);
-  height: 1px;
-  background: linear-gradient(90deg, transparent, currentColor);
-  opacity: 0.55;
-}
-
-.rehman-viral__label::after {
-  transform: scaleX(-1);
-}
-
-.rehman-viral__head h2 span {
+.rehman-viral__curve {
+  flex: 0 1 clamp(36px, 10vw, 124px);
+  min-width: 24px;
+  height: clamp(10px, 1.4vw, 18px);
   color: var(--results-gold);
+  overflow: visible;
 }
 
 .rehman-viral__pagination {
@@ -256,10 +259,6 @@
 
   .rehman-viral__head {
     margin-bottom: 16px;
-  }
-
-  .rehman-viral__head h2 span {
-    display: block;
   }
 
   .rehman-viral__grid {

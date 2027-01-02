@@ -29,12 +29,27 @@ const siteContentSchema = new mongoose.Schema(
         fiverr: { type: String, default: 'https://linktr.ee/hRehman1' },
         drivePortfolio: { type: String, default: 'https://drive.google.com/drive/folders/1AOQMhfyB9Mn37KsHgo85Vukw7vOuSAWw' },
       },
+      socialLinksInitialized: { type: Boolean, default: false },
+      socialLinks: {
+        type: [
+          {
+            id: { type: String, default: '' },
+            name: { type: String, default: '' },
+            url: { type: String, default: '' },
+            logo: {
+              type: mediaFieldSchema,
+              default: () => ({ url: '', publicId: '' }),
+            },
+          },
+        ],
+        default: [],
+      },
     },
     hero: {
-      eyebrow: { type: String, default: 'Short-Form Video Editor & Motion Artist' },
-      brandHeadlineBefore: { type: String, default: 'Short-form video that ' },
-      brandHeadlineHighlight: { type: String, default: 'stops the scroll' },
-      brandHeadlineAfter: { type: String, default: ' and fills your calendar.' },
+      eyebrow: { type: String, default: 'Hi I’m H-Rehman' },
+      brandHeadlineBefore: { type: String, default: 'I edit videos that ' },
+      brandHeadlineHighlight: { type: String, default: 'stop the scroll' },
+      brandHeadlineAfter: { type: String, default: ' and grab attention.' },
       brandSubheadline: {
         type: String,
         default:

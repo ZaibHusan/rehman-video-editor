@@ -68,9 +68,16 @@ export default function PlanBuilder({ brand, planBuilder, onTrack }) {
           <span className="section-eyebrow">{planBuilder?.eyebrow}</span>
           <h2 className="section-title">
             {planBuilder?.headingBefore}
-            <span className="rehman-glow-word">
-              {planBuilder?.headingHighlight}
-            </span>
+            {planBuilder?.headingBefore &&
+            planBuilder?.headingHighlight &&
+            !/\s$/.test(planBuilder.headingBefore)
+              ? ' '
+              : ''}
+            {planBuilder?.headingHighlight && (
+              <span className="rehman-glow-word">
+                {planBuilder.headingHighlight}
+              </span>
+            )}
           </h2>
           <p className="rehman-plan__sub">{planBuilder.subtext}</p>
         </div>
@@ -81,14 +88,16 @@ export default function PlanBuilder({ brand, planBuilder, onTrack }) {
             <div className="rehman-builder__group">
               <div className="rehman-builder__label-row">
                 <label htmlFor="reels-range">1. Reels per month</label>
-                <span className="rehman-builder__count-badge">{reelsPerMonth} reels / mo</span>
+                <span className="rehman-builder__count-badge">
+                  {reelsPerMonth} {reelsPerMonth === 1 ? 'reel' : 'reels'} / mo
+                </span>
               </div>
               <input
                 id="reels-range"
                 type="range"
-                min="4"
+                min="1"
                 max="60"
-                step="2"
+                step="1"
                 value={reelsPerMonth}
                 onChange={(e) => {
                   setCustomEditedMsg(null);
@@ -97,8 +106,8 @@ export default function PlanBuilder({ brand, planBuilder, onTrack }) {
                 className="rehman-range"
               />
               <div className="rehman-range__ticks">
-                <span>4</span>
-                <span>16</span>
+                <span>1</span>
+                <span>15</span>
                 <span>30</span>
                 <span>45</span>
                 <span>60</span>
@@ -152,7 +161,7 @@ export default function PlanBuilder({ brand, planBuilder, onTrack }) {
             <div className="rehman-builder__metrics">
               <div className="rehman-metric-tile rehman-metric-tile--highlight">
                 <strong>{reelsPerMonth}</strong>
-                <span>Reels / month</span>
+                <span>{reelsPerMonth === 1 ? 'Reel / month' : 'Reels / month'}</span>
               </div>
               <div className="rehman-metric-tile">
                 <strong>{activePlatforms.length}</strong>

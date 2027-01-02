@@ -74,6 +74,77 @@ export default function GestureShowcase({ services }) {
 
   return (
     <div className="gesture-showcase">
+      <svg
+        className="gesture-backdrop"
+        viewBox="0 0 640 400"
+        fill="none"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="gb-bottom-cut" x1="0" y1="0" x2="0" y2="400" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="1" />
+            <stop offset="83%" stopColor="#ffffff" stopOpacity="1" />
+            <stop offset="93%" stopColor="#ffffff" stopOpacity="0" />
+          </linearGradient>
+          <mask id="gb-bottom-mask" maskUnits="userSpaceOnUse" x="-80" y="-80" width="800" height="500">
+            <rect x="-80" y="-80" width="800" height="480" fill="url(#gb-bottom-cut)" />
+          </mask>
+
+          <radialGradient id="gb-primary-red" cx="35%" cy="28%" r="72%">
+            <stop offset="0%" stopColor="#ff4557" />
+            <stop offset="55%" stopColor="#ff2438" />
+            <stop offset="100%" stopColor="#c70d20" />
+          </radialGradient>
+          <pattern id="gb-halftone" width="8" height="8" patternUnits="userSpaceOnUse">
+            <circle cx="4" cy="4" r="1.3" fill="#4a020b" fillOpacity="0.3" />
+          </pattern>
+
+          <linearGradient id="gb-secondary-spin" x1="-186" y1="-186" x2="186" y2="186" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#a6ceff" stopOpacity="1" />
+            <stop offset="48%" stopColor="#ffffff" stopOpacity="0.92" />
+            <stop offset="100%" stopColor="#ff3d4f" stopOpacity="0.96" />
+          </linearGradient>
+        </defs>
+
+        <g mask="url(#gb-bottom-mask)">
+          {/* Secondary Outer Circle (Enlarged & Smoothly Circling) */}
+          <g transform="translate(472 236)">
+            <circle
+              cx="0"
+              cy="0"
+              r="186"
+              fill="#4a74a7"
+              fillOpacity="0.09"
+              stroke="#8bb9f2"
+              strokeOpacity="0.2"
+              strokeWidth="1.6"
+            />
+            <g className="gesture-backdrop__secondary-spin">
+              <circle
+                cx="0"
+                cy="0"
+                r="186"
+                stroke="url(#gb-secondary-spin)"
+                strokeWidth="2.8"
+                strokeLinecap="round"
+                strokeDasharray="225 46 125 46"
+              />
+            </g>
+          </g>
+
+          {/* Primary Inner Circle (Enlarged) */}
+          <circle cx="472" cy="236" r="158" fill="url(#gb-primary-red)" />
+          <circle cx="472" cy="236" r="158" fill="url(#gb-halftone)" />
+          <circle
+            cx="472"
+            cy="236"
+            r="158"
+            stroke="#ffffff"
+            strokeOpacity="0.26"
+            strokeWidth="1.6"
+          />
+        </g>
+      </svg>
       {still ? (
         <img className="gesture-presenter" src="/media/rehman-services.webp"
           alt="Video editing services" />

@@ -4,6 +4,33 @@ import { scrollToSection } from '../../utils/whatsapp.js';
 import HeroPhones from './HeroPhones.jsx';
 import './HeroSection.css';
 
+const LEGACY_EYEBROWS = new Set([
+  'Short-Form Video Editor & Motion Artist',
+  "Hi, I'm Rehman,",
+  "Hi, I'm Rehman",
+  "Hi, I'm H-Rehman",
+  "Hi, I'm H-Rehman.",
+  'Hi, I’m H-Rehman.',
+  'Hi, I’m H-Rehman',
+]);
+
+const LEGACY_BEFORES = new Set([
+  'Short-form video that',
+  'a short-form video editor that',
+]);
+
+function renderGreetingWithHighlight(text) {
+  const match = String(text || '').match(/^(.*?)((?:H-Rehman|Rehman)[.!]?)(.*)$/i);
+  if (!match) return text;
+  return (
+    <>
+      {match[1]}
+      <span className="rehman-hero__name-hl">{match[2]}</span>
+      {match[3]}
+    </>
+  );
+}
+
 export default function HeroSection({
   hero,
   hasPlan,
@@ -24,11 +51,25 @@ export default function HeroSection({
     event.currentTarget.style.removeProperty('--hero-glow-y');
   };
 
-  const eyebrowText = hero?.eyebrow;
-  const beforeText = hero?.brandHeadlineBefore;
-  const highlightText = hero?.brandHeadlineHighlight;
-  const afterText = hero?.brandHeadlineAfter;
+  const rawEyebrow = hero?.eyebrow?.trim();
+  const rawBefore = hero?.brandHeadlineBefore;
+  const rawHighlight = hero?.brandHeadlineHighlight;
+  const rawAfter = hero?.brandHeadlineAfter;
+
+  const isLegacyEyebrow = LEGACY_EYEBROWS.has(rawEyebrow);
+  const isLegacyBefore = LEGACY_BEFORES.has(rawBefore?.trim());
+  const isLegacyHighlight = rawHighlight?.trim().toLowerCase() === 'stops the scroll';
+  const isLegacyAfter = rawAfter?.trim().toLowerCase() === 'and fills your calendar.';
+
+  const greetingText = isLegacyEyebrow ? 'Hi I’m H-Rehman' : rawEyebrow;
+  const beforeText =
+    isLegacyBefore && greetingText
+      ? 'I edit videos that '
+      : rawBefore;
+  const highlightText = isLegacyHighlight ? 'stop the scroll' : rawHighlight;
+  const afterText = isLegacyAfter ? ' and grab attention.' : rawAfter;
   const punctuation = afterText?.match(/^[,.:!?]+/)?.[0] || '';
+  const afterClean = afterText?.slice(punctuation.length);
   const subheadline = hero?.brandSubheadline;
   const secondaryCta = hasPlan && hero?.secondaryCtaBrandText;
   const primaryCtaClean = reels.length > 0 && hero?.primaryCtaText?.replace(/\s*↓\s*$/, '');
@@ -44,17 +85,21 @@ export default function HeroSection({
 
       <div className="container rehman-hero__grid">
         <div className="rehman-hero__left">
-          {eyebrowText && (
-            <div className="rehman-hero__eyebrow">
-              <span className="rehman-hero__eyebrow-dot" aria-hidden="true" />
-              <span>{eyebrowText}</span>
-            </div>
-          )}
-
           <h1 className="rehman-hero__title">
-            {beforeText}
-            <span className="rehman-hero-hl">{highlightText}{punctuation}</span>
-            {afterText?.slice(punctuation.length)}
+            {greetingText && (
+              <span className="rehman-hero__greeting">
+                {renderGreetingWithHighlight(greetingText)}{' '}
+              </span>
+            )}
+            {beforeText && (
+              <span className="rehman-hero__before">{beforeText}</span>
+            )}
+            {highlightText && (
+              <span className="rehman-hero-hl">{highlightText}{punctuation}</span>
+            )}
+            {afterClean && (
+              <span className="rehman-hero__after">{afterClean}</span>
+            )}
           </h1>
 
           <p className="rehman-hero__sub">{subheadline}</p>

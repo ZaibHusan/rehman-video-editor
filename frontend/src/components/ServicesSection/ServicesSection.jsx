@@ -85,9 +85,16 @@ export default function ServicesSection({ services, brand, onTrack }) {
             <span className="section-eyebrow">{services?.eyebrow}</span>
             <h2 className="rehman-services__title">
               {services?.headingBefore}
-              <span className="rehman-glow-word">
-                {services?.headingHighlight}
-              </span>
+              {services?.headingBefore &&
+              services?.headingHighlight &&
+              !/\s$/.test(services.headingBefore)
+                ? ' '
+                : ''}
+              {services?.headingHighlight && (
+                <span className="rehman-glow-word">
+                  {services.headingHighlight}
+                </span>
+              )}
             </h2>
           </div>
           {canChat && (
